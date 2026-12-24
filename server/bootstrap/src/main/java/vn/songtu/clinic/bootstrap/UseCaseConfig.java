@@ -3,6 +3,10 @@ package vn.songtu.clinic.bootstrap;
 import java.time.Clock;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import vn.songtu.clinic.application.booking.BookingMails;
+import vn.songtu.clinic.application.booking.BookingService;
+import vn.songtu.clinic.application.booking.out.AppointmentStore;
+import vn.songtu.clinic.application.booking.out.IdempotencyStore;
 import vn.songtu.clinic.application.catalog.CatalogService;
 import vn.songtu.clinic.application.catalog.in.CatalogUseCases;
 import vn.songtu.clinic.application.catalog.out.CatalogStore;
@@ -19,9 +23,11 @@ import vn.songtu.clinic.application.notification.out.MailSender;
 import vn.songtu.clinic.application.notification.out.Outbox;
 import vn.songtu.clinic.application.patient.PatientService;
 import vn.songtu.clinic.application.patient.out.FieldCipher;
+import vn.songtu.clinic.application.patient.out.PatientActivity;
 import vn.songtu.clinic.application.patient.out.PatientStore;
 import vn.songtu.clinic.application.schedule.ScheduleService;
 import vn.songtu.clinic.application.schedule.in.ScheduleUseCases;
+import vn.songtu.clinic.application.schedule.out.ShiftAppointments;
 import vn.songtu.clinic.application.schedule.out.ShiftStore;
 import vn.songtu.clinic.application.shared.out.AuditTrail;
 import vn.songtu.clinic.application.shared.out.Counters;
@@ -36,9 +42,9 @@ class UseCaseConfig {
     OneTimeCodes oneTimeCodes(CodeStore store, RateLimiter limiter, UnitOfWork tx, Clock clock) { return new OneTimeCodes(store, limiter, tx, clock); }
 
     @Bean
-    PatientService patientService(PatientStore store, FieldCipher cipher, SettingsStore settings, OneTimeCodes codes, Counters counters,
+    PatientService patientService(PatientStore store, PatientActivity activity, FieldCipher cipher, SettingsStore settings, OneTimeCodes codes, Counters counters,
                                   AuditTrail audit, UnitOfWork tx, Clock clock) {
-        return new PatientService(store, id -> false, cipher, settings, codes, counters, audit, tx, clock);
+        return new PatientService(store, activity, cipher, settings, codes, counters, audit, tx, clock);
     }
 
     @Bean
@@ -55,12 +61,23 @@ class UseCaseConfig {
     }
 
     @Bean
-    ScheduleUseCases scheduleUseCases(ShiftStore shifts, CatalogStore catalog, SettingsStore settings, AuditTrail audit, UnitOfWork tx, Clock clock) {
-        return new ScheduleService(shifts, (shift, from) -> 0, catalog, settings, audit, tx, clock);
+    ScheduleUseCases scheduleUseCases(ShiftStore shifts, ShiftAppointments appointments, CatalogStore catalog, SettingsStore settings, AuditTrail audit, UnitOfWork tx, Clock clock) {
+        return new ScheduleService(shifts, appointments, catalog, settings, audit, tx, clock);
     }
 
     @Bean
-    MailDispatcher mailDispatcher(Outbox outbox, MailSender sender, UnitOfWork tx, Clock clock) {
-        return new MailDispatcher(outbox, sender, (type, ref) -> { }, tx, clock);
+    BookingMails bookingMails(Outbox outbox, AppointmentStore appointments, PatientStore patients, UserStore users, SettingsStore settings, Clock clock) {
+        return new BookingMails(outbox, appointments, patients, users, settings, clock);
+    }
+
+    @Bean
+    BookingService bookingService(AppointmentStore store, IdempotencyStore keys, PatientStore patients, CatalogStore catalog, ShiftStore shifts,
+                                  SettingsStore settings, BookingMails mails, RateLimiter limiter, AuditTrail audit, UnitOfWork tx, Clock clock) {
+        return new BookingService(store, keys, patients, catalog, shifts, settings, mails, limiter, audit, tx, clock);
+    }
+
+    @Bean
+    MailDispatcher mailDispatcher(Outbox outbox, MailSender sender, BookingService booking, UnitOfWork tx, Clock clock) {
+        return new MailDispatcher(outbox, sender, booking::undeliverable, tx, clock);
     }
 }

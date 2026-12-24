@@ -14,6 +14,10 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.Supplier;
 import org.junit.jupiter.api.Assertions;
+import vn.songtu.clinic.application.booking.BookingMails;
+import vn.songtu.clinic.application.booking.BookingService;
+import vn.songtu.clinic.application.booking.in.BookingUseCases.Book;
+import vn.songtu.clinic.application.booking.in.BookingUseCases.Ticket;
 import vn.songtu.clinic.application.catalog.CatalogService;
 import vn.songtu.clinic.application.catalog.in.CatalogUseCases.SaveStaff;
 import vn.songtu.clinic.application.catalog.in.CatalogViews.*;
@@ -31,6 +35,7 @@ import vn.songtu.clinic.application.schedule.ScheduleService;
 import vn.songtu.clinic.application.schedule.in.ScheduleUseCases.CreateShifts;
 import vn.songtu.clinic.application.shared.Actor;
 import vn.songtu.clinic.application.shared.Role;
+import vn.songtu.clinic.domain.clinic.ClinicSettings;
 import vn.songtu.clinic.domain.patient.Gender;
 import vn.songtu.clinic.domain.schedule.ShiftPlan;
 import vn.songtu.clinic.domain.shared.BusinessException;
@@ -98,7 +103,8 @@ final class World {
     final JdbcPatients patientStore = new JdbcPatients(db);
     final JdbcOutbox outbox = new JdbcOutbox(db);
     final OneTimeCodes codes = new OneTimeCodes(new JdbcIdentity.Codes(db), (k, n, w) -> { }, TestDb.TX, clock);
-    final PatientService patients = new PatientService(patientStore, id -> false, new PlainCipher(), shared, codes, shared, shared, TestDb.TX, clock);
+    final JdbcAppointments appointments = new JdbcAppointments(db);
+    final PatientService patients = new PatientService(patientStore, appointments, new PlainCipher(), shared, codes, shared, shared, TestDb.TX, clock);
     final AccountService accounts = new AccountService(userStore, new JdbcIdentity.RefreshTokens(db), codes, new PlainHasher(), new PlainTokens(),
         patients, shared, outbox, (k, n, w) -> { }, shared, TestDb.TX, clock, "https://songtu.test");
     final List<String> undeliverable = new ArrayList<>();
@@ -108,7 +114,11 @@ final class World {
     final JdbcShifts shiftStore = new JdbcShifts(db);
     final CatalogService catalog = new CatalogService(catalogStore, userStore, accounts, shiftStore, shared, shared, TestDb.TX, clock);
     int pendingInShift;
-    final ScheduleService schedule = new ScheduleService(shiftStore, (shift, from) -> pendingInShift, catalogStore, shared, shared, TestDb.TX, clock);
+    final ScheduleService schedule = new ScheduleService(shiftStore, (shift, from) -> pendingInShift + appointments.active(shift, from), catalogStore, shared, shared, TestDb.TX, clock);
+
+    final BookingMails bookingMails = new BookingMails(outbox, appointments, patientStore, userStore, shared, clock);
+    final BookingService booking = new BookingService(appointments, appointments, patientStore, catalogStore, shiftStore, shared, bookingMails,
+        (k, n, win) -> { }, shared, TestDb.TX, clock);
 
     // Danh mục nhỏ: hai chuyên khoa, hai phòng, ba dịch vụ.
     final Actor admin = user(Role.ADMIN, "Chủ phòng khám");
@@ -139,6 +149,22 @@ final class World {
     /** Công bố một ca, khung 30 phút. */
     String shift(Doctor d, String room, LocalDate day, String from, String to) {
         return schedule.create(admin, new CreateShifts(new ShiftPlan(d.id(), room, day, null, null, LocalTime.parse(from), LocalTime.parse(to), 30, null), true, false)).getFirst();
+    }
+
+    Book request(Actor who, World.Doctor d, LocalDate day, String time) {
+        return new Book(selfProfile(who), khamNoi, d == null ? null : d.id(), at(day, time), null, 200_000L);
+    }
+
+    Ticket book(Actor who, World.Doctor d, LocalDate day, String time) { return booking.book(who, request(who, d, day, time), Ids.next()); }
+
+    void rules(java.util.function.UnaryOperator<ClinicSettings.Rules> change) {
+        ClinicSettings s = shared.load();
+        shared.save(new ClinicSettings(s.info(), s.openingHours(), change.apply(s.rules())), clock.instant());
+    }
+
+    static ClinicSettings.Rules manualConfirm(ClinicSettings.Rules r) {
+        return new ClinicSettings.Rules(false, r.minLeadHours(), r.maxAheadDays(), r.maxUpcoming(), r.confirmHours(), r.noShowLimit(), r.cancelHours(),
+            r.maxReschedules(), r.walkInLimit(), r.lateGraceMinutes(), r.earlyCheckInMinutes(), r.maxCalls(), r.maxProfiles());
     }
 
     static Instant at(LocalDate day, String time) { return VnTime.at(day, LocalTime.parse(time)); }

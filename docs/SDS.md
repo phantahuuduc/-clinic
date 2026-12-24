@@ -153,7 +153,7 @@ UPDATE time_slots
 1. Số dòng bị đổi khác số khung cần giữ: hoàn tác, trả 409 `SLOT_TAKEN`.
 2. Ghi `appointment_logs` và `email_outbox`.
 
-Khung luôn được xếp theo `id` trước khi cập nhật để tránh khóa chéo. Gặp lỗi khóa chéo thì thử lại tối đa 2 lần. Cách so sánh rồi ghi này là dạng khóa lạc quan Master Plan yêu cầu.
+Khung luôn được xếp theo `id` trước khi cập nhật để tránh khóa chéo. Gặp lỗi khóa chéo thì thử lại tối đa 3 lần. Cách so sánh rồi ghi này là dạng khóa lạc quan Master Plan yêu cầu.
 
 ### 3.2. Đổi và hủy lịch
 
