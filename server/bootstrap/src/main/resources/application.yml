@@ -51,6 +51,7 @@ clinic:
   bcrypt-cost: 12
   files-dir: ${FILES_DIR:./data/files}
   jobs: ${JOBS_ENABLED:true}
+  demo: ${DEMO:false}
   admin:
     email: ${ADMIN_EMAIL:}
     password: ${ADMIN_PASSWORD:}
