@@ -7,6 +7,7 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.mail.javamail.JavaMailSender;
+import vn.songtu.clinic.application.billing.out.ReceiptPrinter;
 import vn.songtu.clinic.application.clinical.out.FileStore;
 import vn.songtu.clinic.application.clinical.out.LinkSigner;
 import vn.songtu.clinic.application.clinical.out.PrescriptionPrinter;
@@ -23,6 +24,7 @@ import vn.songtu.clinic.infra.JwtAccessTokens;
 import vn.songtu.clinic.infra.LogMailSender;
 import vn.songtu.clinic.infra.MemoryRateLimiter;
 import vn.songtu.clinic.infra.PdfPrescriptionPrinter;
+import vn.songtu.clinic.infra.PdfReceiptPrinter;
 import vn.songtu.clinic.infra.SmtpMailSender;
 
 @Configuration
@@ -49,6 +51,9 @@ class InfraConfig {
 
     @Bean
     PrescriptionPrinter prescriptionPrinter() { return new PdfPrescriptionPrinter(); }
+
+    @Bean
+    ReceiptPrinter receiptPrinter() { return new PdfReceiptPrinter(); }
 
     @Bean
     RateLimiter rateLimiter(Clock clock) { return new MemoryRateLimiter(clock); }

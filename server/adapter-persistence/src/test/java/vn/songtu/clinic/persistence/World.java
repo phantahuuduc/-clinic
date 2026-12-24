@@ -14,6 +14,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.Supplier;
 import org.junit.jupiter.api.Assertions;
+import vn.songtu.clinic.application.billing.BillingService;
+import vn.songtu.clinic.application.billing.out.ReceiptPrinter;
 import vn.songtu.clinic.application.booking.BookingMails;
 import vn.songtu.clinic.application.booking.BookingService;
 import vn.songtu.clinic.application.booking.in.BookingUseCases.Book;
@@ -131,6 +133,9 @@ final class World {
     final Map<String, byte[]> disk = new HashMap<>();
     PrescriptionPrinter.Sheet printed;
     final JdbcEncounters encounters = new JdbcEncounters(db);
+    ReceiptPrinter.Sheet receipt;
+    final BillingService billing = new BillingService(new JdbcInvoices(db), appointments, encounters, appointments, shared, sheet -> { receipt = sheet; return new byte[] {1}; },
+        shared, shared, TestDb.TX, clock);
     private final VisitListener billingLog = new VisitListener() {
         @Override public void ordersChanged(String id) { visitLog.add("ordersChanged"); }
         @Override public void completed(String id) { visitLog.add("completed"); }
@@ -142,14 +147,15 @@ final class World {
         }, new LinkSigner() {
             @Override public String sign(String value) { return "s" + value.hashCode(); }
             @Override public boolean verify(String value, String signature) { return sign(value).equals(signature); }
-        }, sheet -> { printed = sheet; return new byte[] {1}; }, new PlainCipher(), outbox, encounters, billingLog, shared, shared, TestDb.TX, clock, "https://songtu.test");
+        }, sheet -> { printed = sheet; return new byte[] {1}; }, new PlainCipher(), outbox, encounters, VisitListener.all(billing, billingLog), shared, shared, TestDb.TX, clock, "https://songtu.test");
     final VisitListener visits = new VisitListener() {
         @Override public void checkedIn(String id) { visitLog.add("checkedIn"); }
         @Override public void started(String id) { visitLog.add("started"); clinical.started(id); }
         @Override public void abandoned(String id) { visitLog.add("abandoned"); clinical.abandoned(id); }
     };
+    private final VisitListener everyone = VisitListener.all(visits, billing);
     final ReceptionService reception = new ReceptionService(new JdbcTickets(db), appointments, appointments, patientStore, patients, catalogStore, shiftStore, shared,
-        (patient, except) -> 0, visits, shared, TestDb.TX, clock);
+        billing, everyone, shared, TestDb.TX, clock);
     final BookingService booking = new BookingService(appointments, appointments, patientStore, catalogStore, shiftStore, shared, bookingMails, reception::position, encounters,
         (k, n, win) -> { }, shared, TestDb.TX, clock);
 

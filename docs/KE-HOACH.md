@@ -10,7 +10,7 @@ Mỗi dòng là một PR vào `main`. PR chỉ được gộp khi CI xanh. Mã t
 | 5 | feat/dat-lich | Đặt, đổi, hủy, duyệt, email, tác vụ nền | LH-01…06 | Xong |
 | 6 | feat/tiep-don | Tiếp đón, vãng lai, hàng đợi, gọi nhắc, chuyển phòng | LH-07, TD-01…08, KB-01 | Xong |
 | 7 | feat/kham-benh | Phiếu khám, chỉ định, tệp, đơn thuốc PDF, tái khám | KB-02…07, HS-03 | Xong |
-| 8 | feat/thu-phi | Phiếu thu, VietQR, ca thu ngân, giảm, hoàn, biên lai | TP-01…05 | Chờ |
+| 8 | feat/thu-phi | Phiếu thu, VietQR, ca thu ngân, giảm, hoàn, biên lai | TP-01…05 | Xong |
 | 9 | feat/bao-cao-danh-gia | Đánh giá, báo cáo, mở bệnh án khẩn cấp | DG-01, QT-A3 | Chờ |
 | 10 | feat/web-benh-nhan | Nền giao diện, trang chủ 3D, tài khoản, đặt lịch, thẻ hẹn, hồ sơ | giao diện bệnh nhân | Chờ |
 | 11 | feat/web-phong-kham | Quầy, thu phí, phòng khám, quản trị | giao diện nhân viên | Chờ |
