@@ -197,7 +197,7 @@ Tác vụ quét theo điều kiện, không theo thời điểm chạy, nên má
 
 ## 4. API
 
-Tiền tố `/api/v1`, dữ liệu JSON. Ngoài nhóm công khai, mọi đường dẫn cần token. Danh sách phân trang bằng `page`, `size` (tối đa 100).
+Tiền tố `/api/v1`, dữ liệu JSON. Bảng dưới là các đường dẫn chính; danh sách đầy đủ kèm kiểu dữ liệu ở `web/src/api/schema.ts`, sinh từ controller. Ngoài nhóm công khai, mọi đường dẫn cần token. Danh sách phân trang bằng `page`, `size` (tối đa 100).
 
 ### 4.1. Công khai và tài khoản
 
@@ -206,9 +206,10 @@ Tiền tố `/api/v1`, dữ liệu JSON. Ngoài nhóm công khai, mọi đườn
 | POST | /auth/register, /auth/verify | Đăng ký, xác minh OTP | 409, 422 |
 | POST | /auth/login, /auth/refresh, /auth/logout | Phiên đăng nhập | 401, 423 |
 | POST | /auth/password/forgot, /auth/password/reset | Khôi phục mật khẩu | luôn 202; 422 |
-| PUT | /me/password | Đổi mật khẩu | 422 |
+| PUT | /account/password | Đổi mật khẩu | 422 |
 | GET | /clinic, /specialties, /services | Thông tin và bảng giá |  |
 | GET | /doctors?q&specialty&service&priceMin&priceMax&date | Tìm bác sĩ |  |
+| GET | /doctors/{id}, /doctors/{id}/reviews, /board | Trang bác sĩ, đánh giá, màn hình gọi số |  |
 | GET | /availability?service&doctor&from&to | Giờ bắt đầu còn đủ khung; không lộ ai đã đặt | 422 |
 
 ### 4.2. Bệnh nhân
@@ -222,26 +223,30 @@ Tiền tố `/api/v1`, dữ liệu JSON. Ngoài nhóm công khai, mọi đườn
 | GET | /me/appointments, /me/appointments/{id} | Danh sách, thẻ hẹn kèm vị trí hàng đợi | 404 |
 | POST | /me/appointments/{id}/reschedule, /cancel | Đổi, hủy | 409, 422 TOO_LATE |
 | GET | /me/prescriptions/{id}/pdf | Tải đơn | 404 |
-| POST | /me/appointments/{id}/review | Đánh giá | 409 |
+| GET, PUT | /me/appointments/{id}/review | Xem, viết, sửa đánh giá | 409 REVIEW_CLOSED |
+| GET | /me/encounters/{id}, /me/files/{id}/link, /me/appointments/{id}/invoice | Kết quả, tệp, chi phí | 404 |
+| GET | /me/follow-ups | Đề nghị tái khám |  |
+| POST | /me/link-codes | Mã nhận hồ sơ tạo tại quầy |  |
 
 ### 4.3. Lễ tân – Thu ngân
 
 | Phương thức | Đường dẫn | Việc làm | Mã lỗi chính |
 | --- | --- | --- | --- |
-| GET | /desk/lookup?qr hoặc code hoặc phone | Tìm lịch để tiếp đón | 404 |
+| GET | /desk/lookup?qr hoặc q | Tìm lịch để tiếp đón | 404 |
 | POST | /desk/appointments | Đặt hộ qua hotline | 409 |
 | POST | /desk/appointments/{id}/confirm, /reject, /reschedule, /cancel | Xử lý lịch | 409 |
 | POST | /desk/appointments/{id}/check-in | Tiếp đón, cấp số | 409, 422 WRONG_DAY, TOO_EARLY |
 | POST | /desk/walk-ins | Khách vãng lai | 409 SHIFT_FULL |
 | GET | /desk/queue | Hàng đợi mọi phòng |  |
-| POST | /desk/tickets/{id}/priority, /return | Ưu tiên, quay lại hàng | 422 |
-| POST | /desk/shifts/{id}/delay | Báo trễ theo phút |  |
+| POST | /desk/tickets/{id}/priority, /return, /transfer, /leave, /result-ready | Ưu tiên, quay lại hàng, chuyển bác sĩ, khách bỏ về | 422 |
+| POST | /staff/shifts/{id}/delay | Báo trễ theo phút |  |
 | GET, POST | /desk/calls | Danh sách cần gọi |  |
-| POST | /cash-shifts/open, /cash-shifts/current/close | Mở, đóng ca | 409, 422 |
-| GET | /invoices?status | Phiếu thu |  |
-| POST | /invoices/{id}/payments | Thu tiền, cần Idempotency-Key | 409 NO_CASH_SHIFT, DUPLICATE_REF, OVERPAID |
-| POST | /invoices/{id}/refund-requests, /discount-requests | Xin hoàn, giảm | 409 |
-| GET | /invoices/{id}/receipt.pdf | Biên lai |  |
+| POST | /desk/cash-shifts, /desk/cash-shifts/current/close | Mở, đóng ca | 409, 422 |
+| GET | /desk/invoices?status&from&to&q | Phiếu thu |  |
+| POST | /desk/invoices/{id}/payments | Thu tiền, cần Idempotency-Key | 409 NO_CASH_SHIFT, DUPLICATE_REF, OVERPAID |
+| POST | /desk/invoices/{id}/requests | Xin hoàn, giảm | 409 |
+| POST | /desk/requests/{id}/execute | Chi tiền hoàn đã duyệt | 409 NOT_APPROVED, NOT_ENOUGH_CASH |
+| POST | /desk/invoices/{id}/receipt | Biên lai PDF, đếm số lần in |  |
 
 ### 4.4. Bác sĩ
 
@@ -249,25 +254,26 @@ Tiền tố `/api/v1`, dữ liệu JSON. Ngoài nhóm công khai, mọi đườn
 | --- | --- | --- | --- |
 | GET | /doctor/queue | Hàng đợi của tôi |  |
 | POST | /doctor/queue/call-next, /doctor/tickets/{id}/recall, /skip | Gọi khách | 409 |
-| POST | /doctor/appointments/{id}/start | Khách đã vào phòng | 409 HAS_OPEN_EXAM |
+| POST | /doctor/tickets/{id}/start | Khách đã vào phòng | 409 HAS_OPEN_EXAM |
 | GET, PUT | /doctor/encounters/{id} | Đọc, lưu nháp kèm version | 409 STALE |
-| POST, PATCH | /doctor/encounters/{id}/orders | Chỉ định phát sinh | 409 |
+| POST, PUT | /doctor/encounters/{id}/orders | Chỉ định phát sinh | 409 |
 | POST | /doctor/encounters/{id}/files | Tải tệp | 413, 415 |
 | PUT | /doctor/encounters/{id}/prescription | Đơn nháp | 422 ALLERGY |
 | POST | /doctor/encounters/{id}/complete | Hoàn tất | 422 |
 | POST | /doctor/encounters/{id}/addenda, /doctor/prescriptions/{id}/replace | Bổ sung, thay đơn | 422 |
-| POST | /doctor/shift-requests | Đăng ký ca | 409 |
+| POST | /staff/shifts | Đăng ký ca, ở dạng nháp chờ duyệt | 409 |
 
 ### 4.5. Chủ phòng khám
 
 | Phương thức | Đường dẫn | Việc làm | Mã lỗi chính |
 | --- | --- | --- | --- |
 | GET, POST, PUT | /admin/staff, /admin/services, /admin/rooms, /admin/medicines | Danh mục, nhân sự | 409 |
-| POST | /admin/shifts/preview, /admin/shifts, /admin/shifts/{id}/publish | Xếp ca | 409 khoảng trùng |
-| POST | /admin/shifts/{id}/cancel | Chuyển Đang xử lý, trả lịch bị ảnh hưởng |  |
-| POST | /admin/shifts/{id}/close | Đóng ca | 409 còn lịch |
-| GET, POST | /admin/approvals | Duyệt hoàn, giảm | 409 |
-| GET | /admin/reports/visits, /revenue, /cash-shifts | Báo cáo |  |
+| POST | /staff/shifts/preview, /staff/shifts, /staff/shifts/{id}/publish | Xếp ca | 409 khoảng trùng |
+| POST | /staff/shifts/{id}/cancel | Chuyển Đang xử lý, trả lịch bị ảnh hưởng |  |
+| POST | /staff/shifts/{id}/close | Đóng ca | 409 còn lịch |
+| POST | /admin/requests/{id}/decide | Duyệt hoàn, giảm | 409 |
+| GET | /admin/reports/visits, /admin/reports/revenue, /desk/cash-shifts | Báo cáo |  |
+| GET, PUT | /admin/reviews, /admin/reviews/{id}/hidden | Ẩn, hiện nội dung đánh giá |  |
 | POST | /admin/records/{patientId}/break-glass | Mở bệnh án khẩn cấp | 422 thiếu lý do |
 | GET, PUT | /admin/settings, /admin/holidays | Cấu hình | 422 |
 | GET | /admin/audit-logs | Nhật ký |  |
@@ -344,8 +350,8 @@ Giao diện dựa vào `code` để xử lý, dựa vào `message` để hiển 
 
 - Docker Compose gồm `web` (Nginx phục vụ giao diện, chuyển tiếp `/api`), `app` (Spring Boot), `db` (MySQL có ổ lưu riêng).
 - Web và API chung tên miền để cookie SameSite=Strict hoạt động và không cần CORS.
-- Biến môi trường: `DB_URL`, `DB_USER`, `DB_PASSWORD`, `JWT_SECRET`, `FIELD_KEY`, `SMTP_*`, `STORAGE_*`. Không đưa vào Git; có tệp `.env.example`.
-- Flyway tạo bảng. Dữ liệu mẫu ở hồ sơ `demo`, không chạy ở bản chính.
+- Biến môi trường: xem `deploy/.env.example`. Không đưa tệp `.env` vào Git.
+- Flyway tạo bảng. `DEMO=true` tạo dữ liệu mẫu qua đúng ca sử dụng thật và bật đồng hồ mô phỏng; không dùng ở bản chính.
 - Tác vụ nền chạy trên đúng một máy chủ. Nếu nền tảng tự tắt khi rảnh thì đặt lệnh gọi `/actuator/health` mỗi 10 phút.
 - Sao lưu `mysqldump` hằng ngày ra kho ngoài máy chủ, thử phục hồi trước buổi bảo vệ.
 
@@ -353,11 +359,11 @@ Giao diện dựa vào `code` để xử lý, dựa vào `message` để hiển 
 
 | Loại | Công cụ | Trọng tâm |
 | --- | --- | --- |
-| Đơn vị | JUnit 5, Mockito | Máy trạng thái (mọi cặp chuyển), hạn hủy, tính khung, tính tiền, thứ tự gọi |
-| Tích hợp | Testcontainers MySQL | Chiếm khung đồng thời, đổi lịch hoàn tác, tạo ca trùng, hoàn tất khám |
-| API | Postman | Ma trận quyền: mỗi vai trò gọi mọi đường dẫn; truy cập chéo dữ liệu |
-| Tải | JMeter | 100 luồng một khung; 50 người dùng trong 10 phút |
-| Giao diện | Playwright | Luồng khép kín bốn vai trò ở 390px và 1366px |
+| Đơn vị | JUnit 5, Vitest | Máy trạng thái (mọi cặp chuyển), hạn hủy, tính khung, tính tiền, thứ tự gọi |
+| Tích hợp | MySQL thật (dịch vụ CI hoặc Testcontainers) | Chiếm khung đồng thời, đổi lịch hoàn tác, tạo ca trùng, hoàn tất khám |
+| API | `PermissionMatrixIT`, `ContractTest` | Ma trận quyền: mỗi vai trò gọi mọi đường dẫn; truy cập chéo dữ liệu |
+| Tải | `tools/load` (Node) | 100 luồng một khung; 50 người dùng trong 10 phút |
+| Giao diện | Playwright | Luồng khép kín bốn vai trò ở 1440px; không cuộn ngang ở 360px |
 | Thủ công | Safari iOS, Chrome Android | Thẻ QR, đơn thuốc, giảm chuyển động |
 
 ### 7.3. Giá trị biên phải thử

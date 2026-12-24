@@ -1,0 +1,58 @@
+name: song-tu
+
+services:
+  db:
+    image: mysql:8.0
+    # Migration có trigger chặn sửa nhật ký; tài khoản thường cần cờ này mới tạo được.
+    command: ["--log-bin-trust-function-creators=1", "--character-set-server=utf8mb4", "--default-time-zone=+00:00"]
+    environment:
+      MYSQL_DATABASE: songtu
+      MYSQL_USER: songtu
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Chạy deploy/tao-bi-mat.sh trước}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Chạy deploy/tao-bi-mat.sh trước}
+    volumes: ["db:/var/lib/mysql"]
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -usongtu -p$$MYSQL_PASSWORD --silent"]
+      interval: 5s
+      retries: 40
+    restart: unless-stopped
+
+  app:
+    build: ../server
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      DB_URL: jdbc:mysql://db:3306/songtu
+      DB_USER: songtu
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?Chạy deploy/tao-bi-mat.sh trước}
+      FIELD_KEY: ${FIELD_KEY:?Chạy deploy/tao-bi-mat.sh trước}
+      WEB_URL: ${WEB_URL:-http://localhost:8088}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      ADMIN_NAME: ${ADMIN_NAME:-Chủ phòng khám}
+      MAIL_MODE: ${MAIL_MODE:-log}
+      MAIL_FROM: ${MAIL_FROM:-no-reply@songtu.example}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      DEMO: ${DEMO:-false}
+    volumes: ["files:/data/files"]
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080; printf \"GET /actuator/health HTTP/1.0\\r\\n\\r\\n\" >&3; grep -q UP <&3'"]
+      interval: 5s
+      start_period: 120s
+      retries: 20
+    restart: unless-stopped
+
+  web:
+    build: ../web
+    depends_on:
+      app: { condition: service_healthy }
+    ports: ["${WEB_PORT:-8088}:80"]
+    restart: unless-stopped
+
+volumes:
+  db:
+  files:

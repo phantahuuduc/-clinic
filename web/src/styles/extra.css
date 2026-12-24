@@ -706,3 +706,8 @@ a.tm {
 .two > .box + .box { margin-top: 0; }
 
 .flabel { display: block; font-size: 14px; font-weight: 560; margin-bottom: 5px; }
+
+@media (max-width: 640px) {
+  .stk .nowrap { white-space: normal; }
+  .stk td { overflow-wrap: anywhere; }
+}

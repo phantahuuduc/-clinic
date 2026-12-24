@@ -12,7 +12,8 @@
 | `server/adapter-web` | REST controller, dạng lỗi, giới hạn tần suất | `application` |
 | `server/adapter-infra` | PDF, thư, mã hóa, token, kho tệp | `application` |
 | `server/bootstrap` | Ráp nối Spring, bảo mật, tác vụ nền, kiểm thử tích hợp | tất cả |
-| `web` | React + TypeScript | API |
+| `web` | React + TypeScript; `web/e2e` là kịch bản Playwright | API |
+| `deploy`, `tools`, `design` | Docker, sao lưu; kiểm thử tải; nguồn mô hình 3D | – |
 
 `ArchitectureTest` chặn phụ thuộc sai chiều. Đừng sửa kiểm thử đó để qua CI; hãy thêm cổng.
 
@@ -21,7 +22,8 @@
 ```bash
 cd server && mvn verify                   # cần Docker, hoặc đặt IT_DB_URL, IT_DB_USER, IT_DB_PASSWORD
 cd web && npm ci && npm run check          # kiểu, lint, kiểm thử, build
-docker compose -f deploy/compose.yml up    # chạy cả hệ thống
+DEMO=true deploy/tao-bi-mat.sh && docker compose -f deploy/compose.yml up -d --build --wait   # cả hệ thống ở cổng 8088
+CONTRACT=write mvn -pl adapter-web -am test                       # sinh lại web/src/api/schema.ts sau khi đổi API
 ```
 
 ## Ba vai

@@ -217,7 +217,7 @@ public final class ScheduleService implements ScheduleUseCases {
         Instant start = max(VnTime.startOf(from), earliest);
         Instant end = VnTime.startOf((desk || to.isBefore(lastDay) ? to : lastDay).plusDays(1));
         if (!start.isBefore(end)) return List.of();
-        List<ShiftStore.OpenSlot> open = shifts.openSlots(doctorId, start, end);
+        List<ShiftStore.OpenSlot> open = shifts.openSlots(serviceId, doctorId, start, end);
 
         List<Availability> out = new ArrayList<>();
         for (DoctorCard doctor : catalog.doctors(new DoctorFilter("", null, serviceId, null, null, null), today().getYear())) {
