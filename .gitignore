@@ -1,0 +1,14 @@
+target/
+node_modules/
+dist/
+.env
+.env.local
+*.log
+.idea/
+.vscode/
+*.iml
+.DS_Store
+/data/
+playwright-report/
+test-results/
+coverage/
