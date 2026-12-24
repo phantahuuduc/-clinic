@@ -196,7 +196,10 @@ public final class ClinicalService implements ClinicalUseCases, VisitListener {
             String key = VnTime.date(clock.instant()).getYear() + "/" + Secrets.hash(Secrets.token()).substring(0, 40);
             files.put(key, content);
             store.addFile(fileId, id, orderId, key, name, kind.mime, content.length, sha256(content), clock.instant());
-            if (late) store.addAddendum(id, "Thêm tệp: " + name, Text.clean(reason), h.doctorId(), clock.instant());
+            if (late) {
+                store.addAddendum(id, "Thêm tệp: " + name, Text.clean(reason), h.doctorId(), clock.instant());
+                mail(h.patientId(), "LATE_FILE:" + fileId, "LATE_FILE", "Có thêm kết quả khám", "Bác sĩ vừa thêm tệp kết quả vào lượt khám của bạn. Đăng nhập để xem:\n" + webUrl + "/ho-so");
+            }
             audit.record(actor, "FILE_ADDED", "encounter", id, Map.of("fileId", fileId));
             return view(id, actor);
         });

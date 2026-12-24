@@ -193,6 +193,7 @@ class ClinicalIT {
         finish(e, notes("Khỏe"));
         refused("INVALID", () -> w.clinical.attach(an.actor(), e.id(), null, "b.pdf", PDF, null));
         assertEquals(1, w.clinical.attach(an.actor(), e.id(), null, "b.pdf", PDF, "Kết quả gửi sau").addenda().size());
+        assertEquals(1, w.count("SELECT COUNT(*) FROM email_outbox WHERE type = 'LATE_FILE'"));
         for (int i = 0; i < 8; i++) w.clinical.attach(an.actor(), e.id(), null, "c.pdf", PDF, "Kết quả gửi sau");
         refused("FILE_LIMIT", () -> w.clinical.attach(an.actor(), e.id(), null, "d.pdf", PDF, "Thêm"));
     }

@@ -193,9 +193,6 @@
   .patient .toast {
     bottom: 72px;
   }
-  .staff .top .me {
-    display: none;
-  }
   .stage {
     height: 48svh;
   }
@@ -293,15 +290,9 @@
   .figs > div {
     padding: 14px 16px;
   }
-  .cx span:nth-child(even) {
-    visibility: hidden;
-  }
   .dh,
   .db {
     padding-inline: 18px;
-  }
-  .a5 {
-    padding: 18px 14px;
   }
   .find {
     grid-template-columns: 1fr;
@@ -376,9 +367,6 @@
   .dh,
   .np {
     display: none !important;
-  }
-  .a5 {
-    border: 0;
   }
   @page {
     size: A5;
