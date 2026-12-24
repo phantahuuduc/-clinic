@@ -38,7 +38,7 @@ class PermissionMatrixIT extends HttpIT {
                 if (!full.startsWith("/api/v1/")) continue;
                 String path = full.substring("/api/v1".length());
                 for (RequestMethod m : mapping.getMethodsCondition().getMethods()) {
-                    if (path.startsWith("/auth/")) continue;
+                    if (path.startsWith("/auth/") || path.equals("/assistant/chat")) continue; // mở cho mọi người, xem AssistantHttpIT
                     HttpMethod method = m.asHttpMethod();
                     String url = path.replaceAll("\\{day}", "2030-01-01").replaceAll("\\{[^}]+}", "KHONGCODAYNHE");
                     int anonymous = call(method, url, null, method == HttpMethod.GET ? null : Map.of()).getStatusCode().value();

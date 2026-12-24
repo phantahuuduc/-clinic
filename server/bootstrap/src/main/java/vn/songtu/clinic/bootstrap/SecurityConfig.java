@@ -41,7 +41,7 @@ class SecurityConfig implements WebMvcConfigurer {
             .headers(h -> h.contentSecurityPolicy(c -> c.policyDirectives("default-src 'none'; frame-ancestors 'none'")))
             .authorizeHttpRequests(a -> a
                 .requestMatchers("/actuator/health", "/actuator/health/**", "/error").permitAll()
-                .requestMatchers(HttpMethod.POST, V1 + "/auth/**").permitAll()
+                .requestMatchers(HttpMethod.POST, V1 + "/auth/**", V1 + "/assistant/chat").permitAll()
                 .requestMatchers(HttpMethod.GET, V1 + "/clinic", V1 + "/specialties", V1 + "/services", V1 + "/doctors", V1 + "/doctors/*", V1 + "/doctors/*/reviews",
                     V1 + "/availability", V1 + "/holidays", V1 + "/board", V1 + "/files/*").permitAll()
                 .requestMatchers(V1 + "/account/**").authenticated()

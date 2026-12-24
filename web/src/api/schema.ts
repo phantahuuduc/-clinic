@@ -77,6 +77,8 @@ export interface AppointmentView {
   shiftStatus: string;
 }
 
+export type AssistantSource = 'AI' | 'RULES' | 'SAFETY';
+
 export interface AuditEntry {
   id: string;
   at: string;
@@ -143,6 +145,14 @@ export interface CancelResult {
   pending: number;
 }
 
+export interface Card {
+  kind: CardKind;
+  title: string;
+  items: Item[];
+}
+
+export type CardKind = 'EMERGENCY' | 'OPENINGS' | 'DOCTORS' | 'SERVICES' | 'APPOINTMENTS' | 'LOGIN' | 'STATS';
+
 export interface CashShift {
   id: string;
   cashierName: string;
@@ -160,12 +170,21 @@ export interface CashShift {
   unpaidInvoices: number;
 }
 
+export interface ChatBody {
+  messages?: Message[] | null;
+}
+
 export interface CheckIn {
   identityNo?: string | null;
   address?: string | null;
   weightKg?: number | null;
   companionName?: string | null;
   priority?: PriorityReason | null;
+}
+
+export interface Chip {
+  label: string;
+  link: string;
 }
 
 export interface ClinicInfo {
@@ -425,6 +444,13 @@ export interface InvoiceSummary {
   issuedAt: string | null;
 }
 
+export interface Item {
+  title: string;
+  note: string | null;
+  link: string | null;
+  chips: Chip[];
+}
+
 export interface LeaveBody {
   reason?: string | null;
 }
@@ -468,7 +494,18 @@ export interface Medicine {
   hidden: boolean;
 }
 
+export interface Message {
+  mine: boolean;
+  text?: string | null;
+}
+
 export type Method = 'CASH' | 'TRANSFER';
+
+export interface ModelStatus {
+  model: string;
+  working: boolean;
+  problem: string | null;
+}
 
 export interface MyReview {
   stars: number | null;
@@ -698,6 +735,13 @@ export type Relation = 'SELF' | 'CHILD' | 'SPOUSE' | 'PARENT' | 'OTHER';
 export interface ReplaceBody {
   form?: PrescriptionForm | null;
   reason?: string | null;
+}
+
+export interface Reply {
+  text: string;
+  cards: Card[];
+  suggestions: string[];
+  source: AssistantSource;
 }
 
 export interface Request {
@@ -980,6 +1024,11 @@ export const account = {
   register: (body: Register) => send<void>('POST', `/auth/register`, { body }),
   reset: (body: ResetBody) => send<void>('POST', `/auth/password/reset`, { body }),
   verify: (body: VerifyBody) => send<SessionBody>('POST', `/auth/verify`, { body }),
+};
+
+export const assistant = {
+  chat: (body: ChatBody) => send<Reply>('POST', `/assistant/chat`, { body }),
+  check: () => send<ModelStatus[]>('POST', `/admin/assistant/check`),
 };
 
 export const billing = {

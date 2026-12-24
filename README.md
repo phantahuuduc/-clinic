@@ -8,6 +8,10 @@ Hệ thống đặt lịch và vận hành cho **một** phòng khám tư, khôn
 | --- | --- | --- |
 | ![Tiếp đón](docs/anh/tiep-don.webp) | ![Phòng khám](docs/anh/phong-kham.webp) | ![Báo cáo](docs/anh/bao-cao.webp) |
 
+Trợ lý trò chuyện: kể triệu chứng, chọn giờ trống thật ngay trong khung chat.
+
+![Trợ lý](docs/anh/tro-ly.webp)
+
 ## Chạy thử trong một phút
 
 Cần Docker.
@@ -26,6 +30,8 @@ Mở http://localhost:8088. Bản thử có sẵn hai tuần hoạt động và 
 | Bác sĩ | `bs.chau@songtu.example`, `bs.an@…`, `bs.tung@…`, `bs.diep@…` | Gọi khách, khám, kê đơn |
 | Chủ phòng khám | `chu@songtu.example` | Báo cáo, duyệt giảm giá, ca trực, nhật ký |
 
+Nút **Hỏi trợ lý** ở góc phải dùng được ngay. Muốn trợ lý trả lời bằng Gemini thì thêm khóa, xem [docs/VAN-HANH.md](docs/VAN-HANH.md#trợ-lý-trò-chuyện).
+
 Màn hình gọi số cho khu chờ: http://localhost:8088/goi-so
 
 ## Kiến trúc
@@ -35,7 +41,7 @@ Lục giác (cổng và bộ chuyển). Quy tắc nghiệp vụ không biết Sp
 ```
 web (React) ──HTTP──> adapter-web ──> application ──> domain
                                           │ cổng ra
-                       adapter-persistence (MySQL) · adapter-infra (PDF, thư, mã hóa, tệp)
+                       adapter-persistence (MySQL) · adapter-infra (PDF, thư, mã hóa, tệp, Gemini)
                        bootstrap ráp tất cả
 ```
 

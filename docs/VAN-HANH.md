@@ -10,6 +10,17 @@
 6. Đăng nhập bằng tài khoản chủ phòng khám, rồi: Quy định (thông tin, tài khoản ngân hàng, giờ mở cửa) → Danh mục → Nhân sự → Ca trực.
 7. Xóa `ADMIN_PASSWORD` khỏi `.env` sau lần chạy đầu.
 
+## Trợ lý trò chuyện
+
+```bash
+GEMINI_API_KEY='khóa của bạn' deploy/tao-bi-mat.sh          # hoặc sửa dòng GEMINI_API_KEY trong deploy/.env
+docker compose -f deploy/compose.yml up -d
+```
+
+Kiểm tra: đăng nhập chủ phòng khám, mục Quy định, bấm **Thử kết nối AI**. Báo `ACCESS_TOKEN_TYPE_UNSUPPORTED` nghĩa là Google chưa nhận khóa đó: tạo khóa mới trong Google AI Studio rồi thay vào. Không có khóa hoặc khóa hỏng thì trợ lý vẫn chạy bằng bộ quy tắc.
+
+Gói miễn phí có hạn mức mỗi ngày rất thấp, và Google được dùng dữ liệu gửi lên để cải thiện sản phẩm. Hệ thống đã che thông tin định danh, nhưng phòng khám thật nên dùng gói trả phí. **Không đưa khóa vào kho mã**, kho này công khai; CI chặn nếu thấy khóa.
+
 ## Nâng cấp
 
 Sao lưu, `git pull`, rồi chạy lại lệnh ở bước 4. Flyway tự nâng bảng. Không có đường lùi tự động: muốn lùi thì phục hồi bản sao lưu cùng mã nguồn cũ.

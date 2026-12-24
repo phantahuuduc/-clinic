@@ -401,3 +401,31 @@ Giao diện dựa vào `code` để xử lý, dựa vào `message` để hiển 
 ### 8.3. Mã lỗi thêm
 
 `PRICE_CHANGED`, `CONSENT_WITHDRAWN`, `SHIFT_RESOLVING`, `HAS_APPOINTMENTS`, `RATE_LIMITED`, `SESSION_EXPIRED`.
+
+### 8.4. Trợ lý trò chuyện (TL-01…05)
+
+```mermaid
+flowchart LR
+  A[Câu hỏi] --> B{Dấu hiệu nguy hiểm?}
+  B -- có --> S[Hướng dẫn gọi 115]
+  B -- không --> C[Che thông tin định danh]
+  C --> D[Mô hình AI]
+  D <-- gọi công cụ --> T[Ca sử dụng có sẵn, đúng quyền người hỏi]
+  T --> K[Thẻ dựng ở máy chủ]
+  D --> E{Giờ và giá có trong dữ liệu?}
+  E -- có --> R[Trả lời kèm thẻ]
+  E -- không --> Q[Bộ quy tắc]
+  D -- hỏng, hết hạn mức --> Q
+  Q --> R
+```
+
+- `domain/assistant` giữ quy tắc thuần: `Alarm`, `PrivateData`, `Grounding`, `Question`, `SpecialtyHint`. `application/assistant` điều phối. Cổng ra `ChatModel` không biết Gemini; `GeminiChatModel` ở `adapter-infra` hiện thực cổng đó. Đổi nhà cung cấp là thêm một lớp.
+- Mọi công cụ chỉ đọc và gọi đúng ca sử dụng cũ với `Actor` của người hỏi. Câu hỏi cố lừa mô hình cũng không vượt được quyền.
+- Mỗi công cụ trả hai phần: dữ liệu cho mô hình (không có tên người bệnh) và thẻ gửi thẳng tới màn hình (đầy đủ). Mô hình không sửa được thẻ.
+- Khóa Gemini chỉ nằm trong biến môi trường của máy chủ, đi trong header `x-goog-api-key`, không vào nhật ký, không tới trình duyệt.
+- Bị từ chối (401, 403, 404) thì nghỉ 10 phút, hết hạn mức (429) nghỉ 1 phút, rồi mới thử lại.
+
+| Phương thức | Đường dẫn | Việc làm |
+| --- | --- | --- |
+| POST | /assistant/chat | Hỏi trợ lý; mở cho cả khách chưa đăng nhập |
+| POST | /admin/assistant/check | Chủ phòng khám thử kết nối từng mô hình |

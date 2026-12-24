@@ -23,7 +23,7 @@ Hệ thống phục vụ **một** phòng khám tư, không có chi nhánh, vớ
 | Bán thuốc, kho thuốc | Phòng khám chỉ kê đơn. Danh mục thuốc dùng để gợi ý và cảnh báo dị ứng, không có tồn kho. |
 | Hóa đơn điện tử VAT | Biên lai của hệ thống là chứng từ nội bộ và ghi rõ điều đó trên bản in. |
 | Gửi đơn lên hệ thống đơn thuốc quốc gia | Cần mã liên thông thật của cơ sở. Hệ thống lưu đủ trường dữ liệu để kết nối sau. |
-| AI phân loại triệu chứng | Không có trong Master Plan, rủi ro chuyên môn cao so với lợi ích. |
+| AI chẩn đoán, khuyên thuốc | Rủi ro chuyên môn cao. Trợ lý trò chuyện (TL-01) chỉ gợi ý chuyên khoa để đặt lịch, không nói người hỏi mắc bệnh gì. |
 | Tin nhắn SMS, Zalo | Chỉ gửi email. Khách không có email được đưa vào danh sách “cần gọi nhắc” của lễ tân. |
 
 ### 1.3. Các lỗ hổng đã được đóng
@@ -451,3 +451,8 @@ Nguồn gốc từng mục nằm trong [KIEM-KE.md](KIEM-KE.md).
 | HS-04 | Nối hồ sơ tạo tại quầy | Mã 6 số, sống 10 phút, dùng một lần | S |
 | TD-07 | Chuyển phòng cho khách đang chờ | QT-26 | M |
 | TD-08 | Màn hình gọi số khu chờ | Chỉ hiện số thứ tự; cập nhật trong 5 giây | S |
+| TL-01 | Trợ lý trò chuyện | Hiểu câu hỏi thường ngày, gợi ý chuyên khoa, hiện giờ trống thật; bấm giờ là sang bước xác nhận đặt lịch. Trợ lý chỉ tra cứu, không tự đặt, đổi hay hủy. Nhân viên hỏi được số liệu theo đúng quyền | S |
+| TL-02 | Bảo vệ thông tin người bệnh | Tên, số điện thoại, email, số giấy tờ, mã hồ sơ, chẩn đoán không được gửi tới nhà cung cấp AI. Cuộc trò chuyện không lưu ở máy chủ hay trên máy người dùng | M |
+| TL-03 | Dấu hiệu nguy hiểm | Khó thở, đau ngực, co giật… thì hiện ngay hướng dẫn gọi 115, không qua AI. Có ý định tự làm hại mình thì có câu trả lời riêng | M |
+| TL-04 | Không bịa thông tin | Giờ hoặc giá trong câu trả lời không có trong dữ liệu thật, hay có liều thuốc, thì câu đó bị bỏ | M |
+| TL-05 | Luôn trả lời được | AI hết hạn mức, khóa hỏng hay mất mạng thì bộ quy tắc dựng sẵn trả lời thay; giới hạn 12 câu mỗi phút mỗi người và một hạn mức chung mỗi ngày | M |
