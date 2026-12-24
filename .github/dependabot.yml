@@ -10,7 +10,11 @@ updates:
     directory: /web
     schedule: { interval: monthly }
     # Nâng phiên bản lớn là việc phải làm có chủ đích, không để tự động.
-    ignore: [{ dependency-name: "*", update-types: ["version-update:semver-major"] }]
+    # three.js đổi mã shader ở mỗi bản, mà walk3d.ts sửa hai đoạn shader: chỉ nâng bằng tay rồi so ảnh.
+    ignore:
+      - { dependency-name: "*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "three" }
+      - { dependency-name: "@types/three" }
     groups: { giao-dien: { patterns: ["*"], update-types: [minor, patch] } }
   - package-ecosystem: github-actions
     directory: /

@@ -16,6 +16,7 @@ Mỗi dòng là một PR vào `main`. PR chỉ được gộp khi CI xanh. Mã t
 | 10 | feat/web-benh-nhan | Nền giao diện, trang chủ 3D, tài khoản, đặt lịch, thẻ hẹn, hồ sơ | giao diện bệnh nhân | Xong |
 | 11 | feat/web-phong-kham | Quầy, thu phí, phòng khám, quản trị | giao diện nhân viên | Xong |
 | 12 | chore/van-hanh | Docker, dữ liệu mẫu, kiểm thử đầu cuối, tải, sao lưu | mục 7 của SDS | Xong |
+| 13 | chore/nang-thu-vien | Nâng Spring Boot 3.5.16 và thư viện máy chủ, khóa phiên bản three.js | – | Xong |
 
 ## Định nghĩa “xong”
 
