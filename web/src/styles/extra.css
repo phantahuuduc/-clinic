@@ -711,3 +711,5 @@ a.tm {
   .stk .nowrap { white-space: normal; }
   .stk td { overflow-wrap: anywhere; }
 }
+
+.stale { opacity: 0.4; transition: opacity 0.15s; }
