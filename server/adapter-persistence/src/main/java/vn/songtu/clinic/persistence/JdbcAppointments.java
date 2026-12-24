@@ -208,7 +208,8 @@ public final class JdbcAppointments implements AppointmentStore, IdempotencyStor
         int inserted = db.sql("INSERT IGNORE INTO idempotency_keys (user_id, idem_key, request_hash, created_at) VALUES (:u, :k, :h, :now)")
             .p("u", userId).p("k", key).p("h", hash).p("now", now).update();
         if (inserted == 1) return Optional.empty();
-        return db.sql("SELECT request_hash, result_id FROM idempotency_keys WHERE user_id = :u AND idem_key = :k FOR UPDATE").p("u", userId).p("k", key).one(Entry.class);
+        // Lệnh thêm ở trên đã chờ lượt trước xong. Đọc thường là đủ; xin khóa ghi ở đây sẽ khóa chéo với lượt gửi trùng khác.
+        return db.sql("SELECT request_hash, result_id FROM idempotency_keys WHERE user_id = :u AND idem_key = :k").p("u", userId).p("k", key).one(Entry.class);
     }
 
     @Override

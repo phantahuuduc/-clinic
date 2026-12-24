@@ -1,5 +1,6 @@
 package vn.songtu.clinic.persistence;
 
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Supplier;
 import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -10,7 +11,7 @@ import vn.songtu.clinic.application.shared.out.UnitOfWork;
 
 public final class JdbcUnitOfWork implements UnitOfWork {
 
-    private static final int RETRIES = 2;
+    private static final int RETRIES = 3;
 
     private final TransactionTemplate tx;
 
@@ -27,7 +28,17 @@ public final class JdbcUnitOfWork implements UnitOfWork {
                 return tx.execute(status -> work.get());
             } catch (PessimisticLockingFailureException deadlock) {
                 if (attempt == RETRIES) throw deadlock;
+                pause(attempt);
             }
+        }
+    }
+
+    /** Nghỉ ngẫu nhiên để các giao dịch vừa khóa chéo không đâm vào nhau lần nữa. */
+    private static void pause(int attempt) {
+        try {
+            Thread.sleep(ThreadLocalRandom.current().nextLong(5, 40L << attempt));
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
         }
     }
 }
