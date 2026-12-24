@@ -10,6 +10,7 @@ import './styles/pages.css';
 import './styles/staff.css';
 import './styles/extra.css';
 import './styles/responsive.css';
+import './styles/assistant.css';
 
 // Lấy giờ máy chủ và phiên cũ trước khi vẽ, để không nháy từ “Đăng nhập” sang tên người dùng.
 void Promise.allSettled([queryClient.prefetchQuery({ queryKey: ['clinic'], queryFn: loadClinic, staleTime: Infinity }), session.mayExist() ? refresh() : null]).then(() => {

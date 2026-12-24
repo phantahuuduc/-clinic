@@ -2,11 +2,13 @@ package vn.songtu.clinic.bootstrap;
 
 import java.nio.file.Path;
 import java.time.Clock;
+import java.util.List;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.mail.javamail.JavaMailSender;
+import vn.songtu.clinic.application.assistant.out.ChatModel;
 import vn.songtu.clinic.application.billing.out.ReceiptPrinter;
 import vn.songtu.clinic.application.clinical.out.FileStore;
 import vn.songtu.clinic.application.clinical.out.LinkSigner;
@@ -19,6 +21,7 @@ import vn.songtu.clinic.application.shared.out.RateLimiter;
 import vn.songtu.clinic.infra.AesFieldCipher;
 import vn.songtu.clinic.infra.BcryptPasswordHasher;
 import vn.songtu.clinic.infra.DiskFileStore;
+import vn.songtu.clinic.infra.GeminiChatModel;
 import vn.songtu.clinic.infra.HmacLinkSigner;
 import vn.songtu.clinic.infra.JwtAccessTokens;
 import vn.songtu.clinic.infra.LogMailSender;
@@ -57,6 +60,15 @@ class InfraConfig {
 
     @Bean
     RateLimiter rateLimiter(Clock clock) { return new MemoryRateLimiter(clock); }
+
+    @Bean
+    ChatModels chatModels(ClinicProperties p) {
+        ClinicProperties.Assistant a = p.assistant();
+        return new ChatModels(a.key() == null || a.key().isBlank() ? List.of() : a.models().stream().<ChatModel>map(m -> new GeminiChatModel(a.baseUrl(), a.key().strip(), m.strip())).toList());
+    }
+
+    /** Bọc danh sách lại để Spring không tự gom mọi bean cùng kiểu. */
+    record ChatModels(List<ChatModel> all) { }
 
     @Bean
     MailSender clinicMail(ClinicProperties p, ObjectProvider<JavaMailSender> smtp) {

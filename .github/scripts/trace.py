@@ -5,7 +5,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 DOC = ROOT / "docs/TRUY-VET.md"
-CODE = re.compile(r"\b(?:QT-A?\d+[a-z]?|(?:TK|HS|DM|CT|LH|TD|KB|TP|DG)-\d+)\b")
+CODE = re.compile(r"\b(?:QT-A?\d+[a-z]?|(?:TK|HS|DM|CT|LH|TD|KB|TP|DG|TL)-\d+)\b")
 
 found = {}
 for f in sorted(ROOT.glob("server/*/src/test/**/*.java")):

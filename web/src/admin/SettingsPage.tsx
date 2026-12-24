@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { queryClient } from '@/api/queries';
-import { catalog, type ClinicSettings, type Rules } from '@/api/schema';
+import { assistant, catalog, type ClinicSettings, type Rules } from '@/api/schema';
 import { dmy, today, weekdayName } from '@/lib/time';
 import { useAction } from '@/lib/useAction';
 import { Head, Loaded } from '@/ui/Bits';
@@ -20,7 +20,7 @@ const DAYS = [['MONDAY', 'Thứ hai'], ['TUESDAY', 'Thứ ba'], ['WEDNESDAY', 'T
 
 export function SettingsPage() {
   const settings = useQuery({ queryKey: ['settings'], queryFn: catalog.settings });
-  return <div className="page"><Head title="Quy định" note="Chỉ áp dụng cho thao tác sau khi lưu." /><Loaded query={settings}>{(s) => <Form initial={s} />}</Loaded><Holidays /></div>;
+  return <div className="page"><Head title="Quy định" note="Chỉ áp dụng cho thao tác sau khi lưu." /><Loaded query={settings}>{(s) => <Form initial={s} />}</Loaded><Holidays /><AssistantCheck /></div>;
 }
 
 function Form({ initial }: { initial: ClinicSettings }) {
@@ -85,6 +85,22 @@ function Holidays() {
         <TextField label="Ngày" type="date" min={today()} value={day} onText={setDay} required error={add.fields.day} /><TextField label="Tên ngày nghỉ" value={name} onText={setName} required error={add.fields.name} /><button className="b" disabled={add.busy}>Thêm ngày nghỉ</button>
       </form>
       <Loaded query={list} empty={<p className="mute">Chưa có ngày nghỉ nào.</p>}>{(l) => <ul className="tl">{l.map((h) => <li className="row sp" key={h.day}><span><b>{weekdayName(h.day)} {dmy(h.day)}</b>, {h.name}</span><button type="button" className="b s" disabled={remove.busy} onClick={() => void remove.run(h.day)}>Bỏ</button></li>)}</ul>}</Loaded>
+    </section>
+  );
+}
+
+/** Khóa AI nằm trong biến môi trường của máy chủ, không xem hay sửa được ở đây; chỉ thử xem còn dùng được không. */
+function AssistantCheck() {
+  const check = useAction(assistant.check);
+  const [result, setResult] = useState<Awaited<ReturnType<typeof assistant.check>> | null>(null);
+  return (
+    <section className="box">
+      <h2 className="h3">Trợ lý trò chuyện</h2>
+      <p className="mute gapb">Trợ lý luôn trả lời được. Có khóa Gemini còn hạn mức thì trả lời tự nhiên hơn; nếu không, trợ lý dùng bộ câu trả lời dựng sẵn.</p>
+      <button type="button" className="b" disabled={check.busy} onClick={() => void check.run().then((r) => { if (r) setResult(r); })}>{check.busy ? 'Đang thử…' : 'Thử kết nối AI'}</button>
+      <Alert>{check.message}</Alert>
+      {result?.length === 0 && <p className="gap">Chưa cấu hình khóa. Đặt GEMINI_API_KEY trong deploy/.env rồi chạy lại hệ thống.</p>}
+      {result && result.length > 0 && <ul className="tl">{result.map((m) => <li key={m.model}><b>{m.model}</b><br />{m.working ? 'Dùng được' : m.problem}</li>)}</ul>}
     </section>
   );
 }

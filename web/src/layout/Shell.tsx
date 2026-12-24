@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, ScrollRestoration, useLocation, useNavigate } fr
 import { useClinic, useSession } from '@/api/queries';
 import type { ClinicInfo } from '@/api/schema';
 import { phone } from '@/lib/format';
+import { Assistant } from '@/assistant/Assistant';
 import { Logo } from '@/ui/Bits';
 import { Toaster } from '@/ui/Toast';
 import { NAV, ROLE_NAME } from './nav';
@@ -43,6 +44,7 @@ export function Shell() {
           <NavLink to="/ho-so">Hồ sơ</NavLink>
         </nav>
       )}
+      <Assistant quiet={area === 'staff'} />
       <Toaster />
       <ScrollRestoration />
     </div>

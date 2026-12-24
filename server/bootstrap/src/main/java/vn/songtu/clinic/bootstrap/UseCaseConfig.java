@@ -3,6 +3,8 @@ package vn.songtu.clinic.bootstrap;
 import java.time.Clock;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import vn.songtu.clinic.application.assistant.AssistantService;
+import vn.songtu.clinic.application.assistant.in.AssistantUseCases;
 import vn.songtu.clinic.application.billing.BillingService;
 import vn.songtu.clinic.application.billing.out.InvoiceStore;
 import vn.songtu.clinic.application.billing.out.ReceiptPrinter;
@@ -123,6 +125,12 @@ class UseCaseConfig {
                                     ClinicProperties p) {
         return new ClinicalService(store, appointments, tickets, patients, patientService, catalog, users, settings, files, signer, printer, cipher, outbox, followUps,
             billing, counters, audit, tx, clock, p.webUrl());
+    }
+
+    @Bean
+    AssistantUseCases assistantUseCases(CatalogUseCases catalog, ScheduleUseCases schedule, BookingService booking, PatientService patients, ClinicalService clinical, ReceptionService reception,
+                                        ReportUseCases reports, SettingsStore settings, InfraConfig.ChatModels models, RateLimiter limiter, ClinicProperties p, Clock clock) {
+        return new AssistantService(catalog, schedule, booking, patients, clinical, reception, reports, settings, models.all(), limiter, p.assistant().dailyLimit(), clock);
     }
 
     @Bean

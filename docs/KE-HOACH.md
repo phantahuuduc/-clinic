@@ -18,7 +18,7 @@ Mỗi dòng là một PR vào `main`. PR chỉ được gộp khi CI xanh. Mã t
 | 12 | chore/van-hanh | Docker, dữ liệu mẫu, kiểm thử đầu cuối, tải, sao lưu | mục 7 của SDS | Xong |
 | 13 | chore/nang-thu-vien | Nâng Spring Boot 3.5.16 và thư viện máy chủ, khóa phiên bản three.js | – | Xong |
 | 14 | fix/soat-nghiep-vu | Soát lại toàn hệ thống, sửa 10 lỗi (KIEM-KE mục 23 đến 32) | QT-08b, 27b, 28…31 | Xong |
-| 15 | feat/tro-ly | Trợ lý trò chuyện: cổng AI, công cụ tra cứu, rào an toàn y tế, giao diện | TL-01…05 | Chờ |
+| 15 | feat/tro-ly | Trợ lý trò chuyện: cổng AI, công cụ tra cứu, rào an toàn y tế, giao diện | TL-01…05 | Xong |
 
 ## Định nghĩa “xong”
 
