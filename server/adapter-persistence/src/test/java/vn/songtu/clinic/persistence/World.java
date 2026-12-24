@@ -31,12 +31,16 @@ import vn.songtu.clinic.application.notification.MailDispatcher;
 import vn.songtu.clinic.application.notification.out.MailSender;
 import vn.songtu.clinic.application.patient.PatientService;
 import vn.songtu.clinic.application.patient.out.FieldCipher;
+import vn.songtu.clinic.application.patient.in.PatientUseCases.DeskPatient;
+import vn.songtu.clinic.application.reception.ReceptionService;
 import vn.songtu.clinic.application.schedule.ScheduleService;
 import vn.songtu.clinic.application.schedule.in.ScheduleUseCases.CreateShifts;
 import vn.songtu.clinic.application.shared.Actor;
 import vn.songtu.clinic.application.shared.Role;
+import vn.songtu.clinic.application.visit.VisitListener;
 import vn.songtu.clinic.domain.clinic.ClinicSettings;
 import vn.songtu.clinic.domain.patient.Gender;
+import vn.songtu.clinic.domain.patient.PatientForm;
 import vn.songtu.clinic.domain.schedule.ShiftPlan;
 import vn.songtu.clinic.domain.shared.BusinessException;
 import vn.songtu.clinic.domain.shared.Ids;
@@ -117,7 +121,15 @@ final class World {
     final ScheduleService schedule = new ScheduleService(shiftStore, (shift, from) -> pendingInShift + appointments.active(shift, from), catalogStore, shared, shared, TestDb.TX, clock);
 
     final BookingMails bookingMails = new BookingMails(outbox, appointments, patientStore, userStore, shared, clock);
-    final BookingService booking = new BookingService(appointments, appointments, patientStore, catalogStore, shiftStore, shared, bookingMails,
+    final List<String> visitLog = new ArrayList<>();
+    final VisitListener visits = new VisitListener() {
+        @Override public void checkedIn(String id) { visitLog.add("checkedIn"); }
+        @Override public void started(String id) { visitLog.add("started"); }
+        @Override public void abandoned(String id) { visitLog.add("abandoned"); }
+    };
+    final ReceptionService reception = new ReceptionService(new JdbcTickets(db), appointments, appointments, patientStore, patients, catalogStore, shiftStore, shared,
+        (patient, except) -> 0, visits, shared, TestDb.TX, clock);
+    final BookingService booking = new BookingService(appointments, appointments, patientStore, catalogStore, shiftStore, shared, bookingMails, reception::position,
         (k, n, win) -> { }, shared, TestDb.TX, clock);
 
     // Danh mục nhỏ: hai chuyên khoa, hai phòng, ba dịch vụ.
@@ -156,6 +168,12 @@ final class World {
     }
 
     Ticket book(Actor who, World.Doctor d, LocalDate day, String time) { return booking.book(who, request(who, d, day, time), Ids.next()); }
+
+    /** Hồ sơ tạo tại quầy. */
+    String walkInProfile(String name, int years) {
+        return patients.register(desk, new DeskPatient(new PatientForm(name, MONDAY.minusYears(years), Gender.OTHER, "0977" + String.format("%06d", Math.abs(name.hashCode()) % 1_000_000),
+            null, null, years < 18 ? "Người nhà" : null), true, true, true)).id();
+    }
 
     void rules(java.util.function.UnaryOperator<ClinicSettings.Rules> change) {
         ClinicSettings s = shared.load();

@@ -133,6 +133,11 @@ public final class JdbcAppointments implements AppointmentStore, IdempotencyStor
     }
 
     @Override
+    public void moveVisit(String id, String doctorId, String shiftId) {
+        db.sql("UPDATE appointments SET doctor_id = :d, shift_id = :s, overbook = TRUE WHERE id = :id").p("d", doctorId).p("s", shiftId).p("id", id).update();
+    }
+
+    @Override
     public void log(String appointmentId, String action, AppointmentStatus from, AppointmentStatus to, String actorId, String note, Instant at) {
         db.insert("appointment_logs", "id", Ids.next(), "appointment_id", appointmentId, "action", action, "from_status", from, "to_status", to,
             "actor_id", actorId, "note", note, "at", at);

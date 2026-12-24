@@ -46,6 +46,9 @@ public interface AppointmentStore {
 
     void move(String id, String doctorId, String shiftId, Instant start, Instant end, long price, boolean countReschedule, Instant confirmDeadline, Instant placedAt);
 
+    /** Chuyển khách đã tiếp đón sang ca khác: không giữ khung, giữ giá (QT-26). */
+    void moveVisit(String id, String doctorId, String shiftId);
+
     void log(String appointmentId, String action, AppointmentStatus from, AppointmentStatus to, String actorId, String note, Instant at);
 
     // Khung giờ
