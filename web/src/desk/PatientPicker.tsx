@@ -44,7 +44,7 @@ export function PatientPicker({ value, onPick, canCreate = true }: { value: Desk
 
 function NewPatient({ name, phoneNo, onBack, onSaved }: { name: string; phoneNo: string; onBack: () => void; onSaved: (p: DeskProfile) => void }) {
   const [text, setText] = useState({ ...emptyPerson, fullName: name, phone: phoneNo });
-  const [gender, setGender] = useState<Gender>('FEMALE');
+  const [gender, setGender] = useState<Gender | null>(null);
   const [consent, setConsent] = useState(false);
   const [asked, setAsked] = useState(false);
   const age = yearsOld(text.dob);

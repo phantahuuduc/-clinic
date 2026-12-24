@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { useServices, useSpecialties } from '@/api/queries';
-import { catalog, type Service } from '@/api/schema';
+import { booking, catalog, type Service } from '@/api/schema';
 import { roomPhoto } from '@/home/content';
 import { vnd } from '@/lib/format';
 import { addDays, dayName, dm, hm, today, weekday } from '@/lib/time';
@@ -19,6 +19,16 @@ export function useOpenings(service: string, desk: boolean) {
     queryKey: ['availability', service, from, desk ? 'desk' : 'web'],
     queryFn: async () => openings(await (desk ? catalog.deskAvailability : catalog.availability)({ service, from, to: addDays(from, DAYS_SHOWN - 1) })),
     enabled: service !== '',
+    refetchInterval: 30_000,
+  });
+}
+
+/** Giờ trống để đổi một lịch đã đặt; máy chủ trả đúng số tiền sẽ áp dụng, màn hình không tự tính (QT-27b). */
+export function useMoveOpenings(appointmentId: string, desk: boolean) {
+  const from = today();
+  return useQuery({
+    queryKey: ['availability', 'move', appointmentId, from],
+    queryFn: async () => openings(await (desk ? booking.openings : booking.myOpenings)(appointmentId, { from, to: addDays(from, DAYS_SHOWN - 1) })),
     refetchInterval: 30_000,
   });
 }

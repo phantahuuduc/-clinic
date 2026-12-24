@@ -90,9 +90,9 @@ class UseCaseConfig {
 
     @Bean
     BookingService bookingService(AppointmentStore store, IdempotencyStore keys, PatientStore patients, CatalogStore catalog, ShiftStore shifts,
-                                  SettingsStore settings, BookingMails mails, ReceptionService reception, FollowUpLinks followUps, RateLimiter limiter, AuditTrail audit,
+                                  SettingsStore settings, ScheduleUseCases schedule, BookingMails mails, ReceptionService reception, FollowUpLinks followUps, RateLimiter limiter, AuditTrail audit,
                                   UnitOfWork tx, Clock clock) {
-        return new BookingService(store, keys, patients, catalog, shifts, settings, mails, reception::position, followUps, limiter, audit, tx, clock);
+        return new BookingService(store, keys, patients, catalog, shifts, settings, schedule::availability, mails, reception::position, followUps, limiter, audit, tx, clock);
     }
 
     @Bean

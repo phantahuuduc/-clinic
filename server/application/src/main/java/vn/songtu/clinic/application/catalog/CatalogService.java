@@ -1,6 +1,7 @@
 package vn.songtu.clinic.application.catalog;
 
 import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -96,6 +97,9 @@ public final class CatalogService implements CatalogUseCases {
         new Checks().that(b.code() != null && b.code().matches("[A-Z0-9]{1,6}"), "code", "Mã phòng gồm 1 đến 6 chữ in hoa hoặc số.")
             .text(b.name(), "name", "Tên phòng", 80).that(b.kind() != null, "kind", "Chọn loại phòng.").done();
         Room r = new Room(id(id), b.code(), Text.clean(b.name()), b.kind(), b.hidden());
+        if (r.hidden() && !shifts.overlapping("", r.id(), clock.instant(), Instant.parse("2999-01-01T00:00:00Z"), "").isEmpty()) {
+            throw BusinessException.conflict("HAS_SHIFTS", "Phòng còn ca trực sắp tới. Hủy hoặc xếp lại các ca đó rồi mới ngừng dùng phòng.");
+        }
         return save(actor, "rooms", r.id(), r.code(), () -> store.save(r), r);
     }
 
@@ -183,6 +187,8 @@ public final class CatalogService implements CatalogUseCases {
             Staff s = staffById(userId);
             if (!active && s.doctor() != null) {
                 shifts.lockDoctorAndRoom(s.doctor().doctorId(), "");
+                int open = store.openVisits(s.doctor().doctorId());
+                if (open > 0) throw BusinessException.conflict("HAS_OPEN_EXAM", "Bác sĩ còn " + open + " phiếu khám chưa hoàn tất. Khóa tài khoản lúc này thì không ai chốt được các phiếu đó.");
                 List<Shift> upcoming = shifts.upcoming(s.doctor().doctorId(), clock.instant());
                 if (!upcoming.isEmpty()) {
                     throw BusinessException.conflict("HAS_SHIFTS", "Bác sĩ còn " + upcoming.size() + " ca trực. Hủy và xử lý các ca này trước khi khóa tài khoản.",

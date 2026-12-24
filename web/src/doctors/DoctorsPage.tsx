@@ -60,7 +60,7 @@ function List({ doctors, services, date }: { doctors: DoctorCard[]; services: Se
             <Avatar name={d.fullName} />
             <div>
               <span className="tag">{d.specialtyName}</span>
-              <h3><Link to={`/bac-si/${d.id}`}>{d.title} {d.fullName}</Link></h3>
+              <h2 className="h3"><Link to={`/bac-si/${d.id}`}>{d.title} {d.fullName}</Link></h2>
               <p className="mute sm">{d.yearsPractising} năm hành nghề <Rating value={d.rating} count={d.reviewCount} /></p>
               <p className="sm">{d.bio}</p>
             </div>

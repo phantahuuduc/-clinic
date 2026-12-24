@@ -288,4 +288,20 @@ class ReceptionIT {
         assertEquals(25, w.booking.ticket(ha, mine).queue().delayMin());
         assertEquals(1, w.reception.queues(w.admin).size());
     }
+
+    @Test
+    @DisplayName("QT-08b: bác sĩ về giữa ca, khách quá giờ hẹn mà còn ngồi chờ vẫn nằm trong danh sách phải xử lý")
+    void lateWaitingPatientIsNotForgotten() {
+        w.shift(binh, w.p2, MONDAY, "08:30", "11:30");
+        String a = booked("Phạm Chờ Lâu", "08:30");
+        w.clock.at(MONDAY, "08:30");
+        QueueEntry q = checkIn(a);
+        w.clock.at(MONDAY, "09:40");
+        assertEquals(1, w.schedule.cancel(w.admin, shift, null, "Bác sĩ có việc gấp").pending());
+        assertEquals(List.of(a), w.booking.affected(w.desk, shift).stream().map(x -> x.id()).toList());
+        refused("HAS_APPOINTMENTS", () -> w.schedule.close(w.desk, shift));
+        String other = w.reception.queues(w.desk).stream().flatMap(r -> r.shifts().stream()).filter(s -> !s.shiftId().equals(shift)).findFirst().orElseThrow().shiftId();
+        w.reception.transfer(w.desk, q.id(), other);
+        w.schedule.close(w.desk, shift);
+    }
 }

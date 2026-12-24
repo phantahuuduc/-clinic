@@ -96,7 +96,7 @@ function Lane({ room, photo, onOpen }: { room: RoomQueue; photo: string; onOpen:
       <header>
         <img src={photo} alt="" width={420} height={300} />
         <span className="rn">{room.roomCode.replace(/\D/g, '') || room.roomCode}</span>
-        <div><h3>{room.roomName}</h3><span className="mute sm">{shift ? shift.doctorName : 'Không có ca hôm nay'}</span></div>
+        <div><h2 className="h3">{room.roomName}</h2><span className="mute sm">{shift ? shift.doctorName : 'Không có ca hôm nay'}</span></div>
         {shift && shift.delayMin > 0 && <span className="sm late">Trễ {shift.delayMin} phút</span>}
       </header>
       {active.map((e) => (
@@ -115,7 +115,7 @@ function Side({ onPick }: { onPick: (code: string) => void }) {
   const day = useQuery({ queryKey: ['desk-day'], queryFn: () => booking.search({ from: today(), to: today(), status: 'CONFIRMED', size: 100 }), refetchInterval: 20_000 });
   const pending = useQuery({ queryKey: ['pending'], queryFn: () => booking.search({ from: today(), status: 'PENDING', size: 50 }), refetchInterval: 20_000 });
   const calls = useQuery({ queryKey: ['calls'], queryFn: booking.calls, refetchInterval: 30_000 });
-  const act = useAction(async (work: () => Promise<unknown>, done: string) => { await work(); await refreshDesk(); toast(done); });
+  const act = useAction(async (work: () => Promise<unknown>, done: string) => { try { await work(); toast(done); } finally { await refreshDesk(); } });
   const waiting = [...(day.data?.items ?? [])].sort((a, b) => a.startAt.localeCompare(b.startAt));
   return (
     <aside className="side">
@@ -152,14 +152,16 @@ function Side({ onPick }: { onPick: (code: string) => void }) {
   );
 }
 
+const upcoming = (a: AppointmentView) => a.status === 'PENDING' || a.status === 'CONFIRMED';
+
 const Call = ({ task: { appointment: a, reason }, busy, onDone }: { task: CallTask; busy: boolean; onDone: (r: 'COMING' | 'CANCELLED' | 'NO_ANSWER') => void }) => (
   <li>
     <b>{a.patientName}</b> {a.patientPhone && <a href={`tel:${a.patientPhone}`}>{phone(a.patientPhone)}</a>}<br />
     <span className="mute sm">{CALL_REASON[reason] ?? 'Cần báo trực tiếp'}. Lịch {hm(a.startAt)} {dm(dayOf(a.startAt))}</span>
     <div className="row acts2">
-      <button type="button" className="b s" disabled={busy} onClick={() => onDone('COMING')}>Sẽ đến</button>
+      <button type="button" className="b s" disabled={busy} onClick={() => onDone('COMING')}>{upcoming(a) ? 'Sẽ đến' : 'Đã báo khách'}</button>
       <button type="button" className="b s" disabled={busy} onClick={() => onDone('NO_ANSWER')}>Không nghe máy</button>
-      <button type="button" className="b s x" disabled={busy} onClick={() => onDone('CANCELLED')}>Khách hủy</button>
+      {upcoming(a) && <button type="button" className="b s x" disabled={busy} onClick={() => onDone('CANCELLED')}>Khách hủy</button>}
     </div>
   </li>
 );

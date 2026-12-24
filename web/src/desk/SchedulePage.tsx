@@ -3,8 +3,8 @@ import { useDeferredValue, useState } from 'react';
 import { queryClient, useClinic } from '@/api/queries';
 import { type AppointmentStatus, type AppointmentView, booking } from '@/api/schema';
 import type { Opening } from '@/booking/slots';
-import { openOn, TimeStep, useOpenings } from '@/booking/Steps';
-import { APPOINTMENT, phone } from '@/lib/format';
+import { openOn, TimeStep, useMoveOpenings } from '@/booking/Steps';
+import { APPOINTMENT, phone, vnd } from '@/lib/format';
 import { addDays, dayOf, dm, dmy, hm, today } from '@/lib/time';
 import { useAction } from '@/lib/useAction';
 import { Head, Loaded, StatusTag } from '@/ui/Bits';
@@ -68,7 +68,7 @@ function Row({ a }: { a: AppointmentView }) {
 /** Đổi giờ hoặc chuyển sang bác sĩ khác cùng làm dịch vụ này. */
 export function MoveDialog({ a, onClose }: { a: AppointmentView; onClose: () => void }) {
   const { data: clinic } = useClinic();
-  const free = useOpenings(a.serviceId, true);
+  const free = useMoveOpenings(a.id, true);
   const names = new Map((free.data ?? []).map((o) => [o.doctorId, o.doctorName]));
   const [doctor, setDoctor] = useState('');
   const [date, setDate] = useState('');
@@ -88,6 +88,7 @@ export function MoveDialog({ a, onClose }: { a: AppointmentView; onClose: () => 
         <p>Đang là {hm(a.startAt)} {dmy(dayOf(a.startAt))} với bác sĩ {a.doctorName}.</p>
         <Select label="Bác sĩ" value={current} onText={(v) => { setDoctor(v); setDate(''); setPicked(null); }}>{[...names].map(([id, name]) => <option key={id} value={id}>{name}</option>)}</Select>
         {free.isPending ? <p className="loading">Đang tìm giờ trống…</p> : <TimeStep list={list} date={date || list[0]?.date || ''} at={picked?.at ?? ''} openHere={openOn(clinic?.openingHours)} onDate={setDate} onTime={setPicked} />}
+        {picked && picked.price !== a.price && <p className="note">Phí khám đổi từ {vnd(a.price)} thành {vnd(picked.price)}. Báo cho khách trước khi đổi.</p>}
         <Alert>{send.message}</Alert>
         <button type="button" className="b p" disabled={!picked || send.busy} onClick={() => void send.run()}>{picked ? `Đổi sang ${hm(picked.at)} ${dm(picked.date)}` : 'Chọn giờ mới'}</button>
       </div>

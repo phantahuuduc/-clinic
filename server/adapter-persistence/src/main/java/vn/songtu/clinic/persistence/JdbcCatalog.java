@@ -144,6 +144,11 @@ public final class JdbcCatalog implements CatalogStore {
     }
 
     @Override
+    public int openVisits(String doctorId) {
+        return (int) db.sql("SELECT COUNT(*) FROM appointments WHERE doctor_id = :d AND status = 'IN_PROGRESS'").p("d", doctorId).count();
+    }
+
+    @Override
     public List<Staff> staff() {
         Map<String, List<ServicePrice>> prices = db.sql("SELECT * FROM doctor_services").list(Price.class).stream()
             .collect(Collectors.groupingBy(Price::doctorId, Collectors.mapping(p -> new ServicePrice(p.serviceId(), p.priceOverride()), Collectors.toList())));

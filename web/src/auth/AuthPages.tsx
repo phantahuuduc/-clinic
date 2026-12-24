@@ -60,7 +60,7 @@ export function LoginPage() {
 
 export function RegisterPage() {
   const [params] = useSearchParams();
-  const [form, setForm] = useState({ fullName: '', dob: '', gender: 'FEMALE' as Gender, phone: '', email: '', password: '', consent: false });
+  const [form, setForm] = useState({ fullName: '', dob: '', gender: null as Gender | null, phone: '', email: '', password: '', consent: false });
   const [sent, setSent] = useState(false);
   const set = (key: keyof typeof form) => (value: string) => setForm((f) => ({ ...f, [key]: value }));
   const send = useAction(async () => { await account.register(form); setSent(true); });
@@ -72,7 +72,7 @@ export function RegisterPage() {
         <Alert>{send.message}</Alert>
         <TextField label="Họ và tên" value={form.fullName} onText={set('fullName')} autoComplete="name" required error={e.fullName} />
         <TextField label="Ngày sinh" type="date" value={form.dob} onText={set('dob')} autoComplete="bday" required error={e.dob} />
-        <Segment label="Giới tính" value={form.gender} options={Object.entries(GENDER) as [Gender, string][]} onPick={set('gender')} />
+        <Segment label="Giới tính" value={form.gender} options={Object.entries(GENDER) as [Gender, string][]} onPick={set('gender')} error={e.gender} />
         <TextField label="Số điện thoại" inputMode="tel" value={form.phone} onText={set('phone')} autoComplete="tel" required error={e.phone} />
         <TextField label="Email nhận mã xác minh" type="email" value={form.email} onText={set('email')} autoComplete="email" required error={e.email} />
         <TextField label="Mật khẩu" type="password" value={form.password} onText={set('password')} autoComplete="new-password" required error={e.password} hint="Từ 8 ký tự, có cả chữ và số" />

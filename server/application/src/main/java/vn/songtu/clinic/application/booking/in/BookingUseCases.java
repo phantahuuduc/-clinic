@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import vn.songtu.clinic.application.reception.in.ReceptionViews.Position;
+import vn.songtu.clinic.application.schedule.in.ScheduleUseCases.Availability;
 import vn.songtu.clinic.application.shared.Actor;
 import vn.songtu.clinic.application.shared.Page;
 import vn.songtu.clinic.domain.booking.AppointmentStatus;
@@ -43,6 +44,9 @@ public interface BookingUseCases {
     AppointmentView reject(Actor actor, String id, String reason);
 
     AppointmentView reschedule(Actor actor, String id, Reschedule command);
+
+    /** Giờ trống để đổi lịch này, kèm đúng số tiền sẽ áp dụng. Bệnh nhân chỉ xem được lịch của mình. */
+    List<Availability> openings(Actor actor, String id, LocalDate from, LocalDate to);
 
     /** @param byPatient khách yêu cầu hủy; ngược lại tính cho phòng khám */
     AppointmentView cancel(Actor actor, String id, String reason, boolean byPatient);

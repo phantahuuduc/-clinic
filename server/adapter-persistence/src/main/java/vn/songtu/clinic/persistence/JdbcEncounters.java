@@ -155,6 +155,11 @@ public final class JdbcEncounters implements EncounterStore, FollowUpLinks {
     }
 
     @Override
+    public List<String> unfinished(String doctorId, Instant before) {
+        return db.sql("SELECT id FROM appointments WHERE doctor_id = :d AND status = 'IN_PROGRESS' AND start_at < :b ORDER BY start_at").p("d", doctorId).p("b", before).list(String.class);
+    }
+
+    @Override
     public boolean doctorMaySee(String doctorId, String patientId, Instant dayStart, Instant dayEnd) {
         return db.sql("""
                 SELECT 1 FROM appointments WHERE doctor_id = :d AND patient_id = :p AND (status IN ('IN_PROGRESS', 'COMPLETED')

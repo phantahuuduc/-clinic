@@ -19,13 +19,13 @@ export function yearsOld(dob: string) {
   return Number(now.slice(0, 4)) - Number(dob.slice(0, 4)) - (now.slice(5) < dob.slice(5) ? 1 : 0);
 }
 
-export const toForm = (t: Text, gender: Gender): PatientForm => ({
+export const toForm = (t: Text, gender: Gender | null): PatientForm => ({
   fullName: t.fullName, dob: t.dob || null, gender, phone: t.phone || null, identityNo: t.identityNo || null, address: t.address || null, guardianName: t.guardianName || null,
 });
 
 /** Các ô chung của hồ sơ, dùng ở cả phía bệnh nhân và phía quầy. */
 export function PersonFields({ value, gender, errors, needPhone, identityHint, onChange, onGender }: {
-  value: Text; gender: Gender; errors: Record<string, string>; needPhone?: boolean; identityHint?: string; onChange: (change: Partial<Text>) => void; onGender: (g: Gender) => void;
+  value: Text; gender: Gender | null; errors: Record<string, string>; needPhone?: boolean; identityHint?: string; onChange: (change: Partial<Text>) => void; onGender: (g: Gender) => void;
 }) {
   const field = (key: keyof Text) => ({ value: value[key], onText: (v: string) => onChange({ [key]: v }), error: errors[key] });
   return (
@@ -33,7 +33,7 @@ export function PersonFields({ value, gender, errors, needPhone, identityHint, o
       <TextField label="Họ và tên" {...field('fullName')} required />
       <div className="pair">
         <TextField label="Ngày sinh" type="date" {...field('dob')} max={today()} required />
-        <Segment label="Giới tính" value={gender} options={Object.entries(GENDER) as [Gender, string][]} onPick={onGender} />
+        <Segment label="Giới tính" value={gender} options={Object.entries(GENDER) as [Gender, string][]} onPick={onGender} error={errors.gender} />
       </div>
       {yearsOld(value.dob) < 18 && <TextField label="Cha, mẹ hoặc người giám hộ" {...field('guardianName')} required />}
       <TextField label={needPhone ? 'Số điện thoại' : 'Số điện thoại (không bắt buộc)'} inputMode="tel" {...field('phone')} required={needPhone} />
@@ -46,7 +46,7 @@ export function PersonFields({ value, gender, errors, needPhone, identityHint, o
 export function AddProfileDialog({ onClose, onSaved }: { onClose: () => void; onSaved: (p: Profile) => void }) {
   const { me } = useSession();
   const [text, setText] = useState({ ...emptyPerson, guardianName: me?.fullName ?? '' });
-  const [gender, setGender] = useState<Gender>('FEMALE');
+  const [gender, setGender] = useState<Gender | null>(null);
   const [relation, setRelation] = useState<Relation>('CHILD');
   const [consent, setConsent] = useState(false);
   const [asked, setAsked] = useState(false);
@@ -80,7 +80,7 @@ export function AddProfileDialog({ onClose, onSaved }: { onClose: () => void; on
 
 export function EditProfileDialog({ profile, onClose }: { profile: Profile; onClose: () => void }) {
   const [text, setText] = useState({ fullName: profile.fullName, dob: profile.dob, phone: profile.phone ?? '', identityNo: '', address: profile.address ?? '', guardianName: profile.guardianName ?? '' });
-  const [gender, setGender] = useState(profile.gender);
+  const [gender, setGender] = useState<Gender | null>(profile.gender);
   const send = useAction(async () => {
     await patient.update(profile.id, toForm(text, gender));
     await queryClient.invalidateQueries({ queryKey: ['profiles'] });

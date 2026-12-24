@@ -35,6 +35,8 @@ test('TK-01: đăng ký, lỗi hiện cạnh từng ô, rồi nhập mã xác mi
   openApp('/dang-ky');
   await user.type(await screen.findByLabelText('Họ và tên'), 'Nguyễn Thu Hà');
   await user.type(screen.getByLabelText('Ngày sinh'), '1990-05-20');
+  expect(screen.queryByRole('button', { pressed: true })).toBeNull(); // giới tính không được chọn sẵn
+  await user.click(screen.getByRole('button', { name: 'Nữ' }));
   await user.type(screen.getByLabelText('Số điện thoại'), '0905550118');
   await user.type(screen.getByLabelText(/Email nhận mã/), 'ha@khach.test');
   await user.type(screen.getByLabelText('Mật khẩu'), 'ngan');

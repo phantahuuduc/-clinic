@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router';
 import { useClinic, useSession } from '@/api/queries';
 import type { ClinicInfo } from '@/api/schema';
@@ -17,15 +17,19 @@ export function Shell() {
   const label = links.find(([to]) => to === pathname)?.[1];
   useEffect(() => { document.title = label && pathname !== '/' ? `${label} | ${name}` : name; }, [label, name, pathname]);
 
+  const bar = useRef<HTMLElement>(null);
+  // Trên điện thoại thanh mục cuộn ngang; mục đang mở phải nằm trong tầm nhìn.
+  useEffect(() => { bar.current?.querySelector('[aria-current]')?.scrollIntoView?.({ block: 'nearest', inline: 'center' }); }, [pathname, links]);
+
   return (
     <div className={area}>
       <a className="skip" href="#noi-dung">Tới nội dung chính</a>
       <header className="top">
         <Link className="logo" to={area === 'staff' ? links[0]![0] : '/'}><Logo /><span>{name}</span></Link>
-        <nav aria-label="Chính">
+        <nav aria-label="Chính" ref={bar}>
           {links.map(([to, text]) => <NavLink key={to} to={to} end={to === '/'}>{text}</NavLink>)}
         </nav>
-        {me ? <Link className="me" to="/tai-khoan">{me.fullName}<span className="mute sm">{ROLE_NAME[me.role]}</span></Link>
+        {me ? <Link className="me" to="/tai-khoan">{me.fullName}<span className="mute sm role">{ROLE_NAME[me.role]}</span></Link>
           : <Link className="me b s" to="/dang-nhap">Đăng nhập</Link>}
       </header>
       <main id="noi-dung" tabIndex={-1}><Outlet /></main>
@@ -33,6 +37,7 @@ export function Shell() {
       {area === 'patient' && (
         <nav className="tabs" aria-label="Điều hướng nhanh">
           <NavLink to="/" end>Trang chủ</NavLink>
+          <NavLink to="/bac-si">Bác sĩ</NavLink>
           <NavLink to="/dat-lich">Đặt lịch</NavLink>
           <NavLink to="/lich-hen">Lịch hẹn</NavLink>
           <NavLink to="/ho-so">Hồ sơ</NavLink>

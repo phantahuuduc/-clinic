@@ -39,6 +39,7 @@ Tên kiểm thử mang mã quy tắc nên tìm được bằng `grep -r "QT-22" 
 | QT-06 | `BookingIT` khách hủy đúng 120 phút trước thì được, 119 phút thì không; khung mở lại ngay<br>`BookingRulesTest` hủy đúng 120 phút trước giờ khám thì được, 119 phút thì không |
 | QT-07 | `BookingIT` đổi tối đa 2 lần, giữ mã hẹn, khung cũ mở lại<br>`BookingIT` khung mới bị lấy thì lịch cũ còn nguyên<br>`BookingIT` dời một khung khi dịch vụ chiếm hai khung thì dùng lại khung chung<br>`BookingIT` đổi bác sĩ thì tính giá mới và khách phải xác nhận |
 | QT-08 | `BookingIT` ca bị hủy, chuyển hoặc hủy hết lịch mới đóng được; giá giữ nguyên, khách không mất lượt đổi<br>`BookingIT` không duyệt được lịch thuộc ca đang xử lý hủy<br>`ScheduleIT` ca còn lịch thì khóa khung và chờ xử lý, hết lịch mới đóng được<br>`ScheduleIT` rút ngắn ca chỉ bỏ phần sau; ca đang diễn ra thì bỏ từ bây giờ |
+| QT-08b | `ReceptionIT` bác sĩ về giữa ca, khách quá giờ hẹn mà còn ngồi chờ vẫn nằm trong danh sách phải xử lý |
 | QT-09 | `ReceptionIT` tra bằng QR, mã hẹn hoặc số điện thoại; tiếp đón cấp số một lần |
 | QT-10 | `ReceptionIT` vãng lai lấy khung trống gần nhất, kể cả khung đang chạy; hết khung thì chèn tối đa 4<br>`ReceptionIT` hai quầy cùng chèn một lúc không vượt hạn mức và không trùng số<br>`ScheduleIT` khách phải đặt trước 2 giờ, lễ tân thì không; không quá 30 ngày |
 | QT-11 | `ReceptionIT` đúng hẹn xếp theo giờ hẹn, trễ 16 phút xếp theo giờ đến<br>`QueueRulesTest` trễ đúng 15 phút giữ thứ tự, 16 phút xếp theo giờ đến<br>`QueueRulesTest` ưu tiên trước, rồi mốc giờ, số thứ tự chỉ phân định khi bằng giờ<br>`QueueRulesTest` khách chèn thêm đứng cuối hàng |
@@ -65,6 +66,11 @@ Tên kiểm thử mang mã quy tắc nên tìm được bằng `grep -r "QT-22" 
 | QT-25 | `ScheduleIT` hủy xong thì xếp lại được ca khác cùng giờ |
 | QT-26 | `ReceptionIT` bác sĩ nghỉ giữa ca, khách đang chờ được chuyển phòng, giữ giá và mốc thứ tự, ca đóng được |
 | QT-27 | `BookingIT` giá chốt lúc đặt; giá đổi giữa chừng thì hỏi lại |
+| QT-27b | `BookingIT` giá hiện ở màn hình đổi lịch luôn là giá máy chủ sẽ áp dụng, kể cả khi phòng khám vừa tăng giá hoặc hủy ca |
+| QT-28 | `ClinicalIT` phiếu khám dở từ hôm trước vẫn hiện cho bác sĩ, hoàn tất được và quầy thu được tiền |
+| QT-29 | `ClinicalIT` một đơn không có hai dòng cùng một thuốc |
+| QT-30 | `BookingIT` dịch vụ vừa ngừng nhận khách thì không đặt mới được, nhưng lịch đã đặt vẫn đổi giờ được |
+| QT-31 | `ScheduleIT` chỉ xếp ca cho bác sĩ đang làm việc, vào phòng đang dùng; phòng còn ca thì chưa ngừng dùng được |
 | QT-A1 | `ScheduleIT` khóa bác sĩ còn ca thì phải xử lý ca trước<br>`ScheduleIT` tạo nhân viên thì gửi thư mời; gửi lại được khi chưa kích hoạt |
 | QT-A2 | `ScheduleIT` đổi cấu hình có hiệu lực ngay, đọc lại đúng, có nhật ký<br>`ClinicSettingsTest` giá trị mặc định khớp các số in đậm trong SRS mục 4<br>`ClinicSettingsTest` cấu hình sai bị từ chối và chỉ rõ từng ô |
 | QT-A3 | `ReportIT` doanh thu khớp ca thu ngân và phiếu thu, tính theo lúc thu<br>`ReportIT` lượt khám, tỷ lệ hủy và vắng; bác sĩ chỉ thấy số của mình<br>`ReportRulesTest` tuần bắt đầu thứ hai, tháng bắt đầu ngày 1, kỳ trống vẫn có mặt |
@@ -73,7 +79,7 @@ Tên kiểm thử mang mã quy tắc nên tìm được bằng `grep -r "QT-22" 
 | TD-02 | `ReceptionIT` vãng lai lấy khung trống gần nhất, kể cả khung đang chạy; hết khung thì chèn tối đa 4 |
 | TD-03 | `BookingIT` đặt hộ khách không có email thì vào danh sách cần gọi; khách báo hủy thì hủy lịch |
 | TD-04 | `ReceptionIT` đúng hẹn xếp theo giờ hẹn, trễ 16 phút xếp theo giờ đến |
-| TD-05 | `BookingIT` đặt hộ khách không có email thì vào danh sách cần gọi; khách báo hủy thì hủy lịch |
+| TD-05 | `BookingIT` đặt hộ khách không có email thì vào danh sách cần gọi; khách báo hủy thì hủy lịch<br>`BookingIT` hai lễ tân cùng gọi một khách, người bấm sau không ghi đè kết quả đã có |
 | TD-06 | `ScheduleIT` báo trễ chỉ do lễ tân hoặc đúng bác sĩ của ca<br>`QueueRulesTest` bác sĩ báo trễ 20 phút thì khách đến sau 30 phút vẫn không bị tính trễ |
 | TD-07 | `ReceptionIT` bác sĩ nghỉ giữa ca, khách đang chờ được chuyển phòng, giữ giá và mốc thứ tự, ca đóng được |
 | TD-08 | `ReceptionIT` màn hình khu chờ chỉ có số; thẻ hẹn cho biết còn mấy người trước |

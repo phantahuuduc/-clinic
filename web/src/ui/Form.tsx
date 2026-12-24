@@ -60,12 +60,13 @@ export function Check({ checked, onCheck, error, children }: { checked: boolean;
 }
 
 /** Nhóm nút chọn một. */
-export function Segment<T extends string>({ label, value, options, onPick }: { label: string; value: T | null; options: [T, ReactNode][]; onPick: (value: T) => void }) {
+export function Segment<T extends string>({ label, value, options, error, onPick }: { label: string; value: T | null; options: [T, ReactNode][]; error?: string; onPick: (value: T) => void }) {
   return (
     <div className="seg" role="group" aria-label={label}>
       {options.map(([v, text]) => (
         <button key={v} type="button" aria-pressed={v === value} onClick={() => onPick(v)}>{text}</button>
       ))}
+      {error && <p className="ferr" role="alert">{error}</p>}
     </div>
   );
 }

@@ -1,6 +1,7 @@
 package vn.songtu.clinic.application.clinical.in;
 
 import java.util.List;
+import vn.songtu.clinic.application.booking.in.AppointmentView;
 import vn.songtu.clinic.application.clinical.in.ClinicalViews.*;
 import vn.songtu.clinic.application.patient.in.PatientUseCases.MedicalNotes;
 import vn.songtu.clinic.application.shared.Actor;
@@ -15,6 +16,9 @@ public interface ClinicalUseCases {
     // Bác sĩ
 
     Encounter byAppointment(Actor actor, String appointmentId);
+
+    /** Lượt khám từ hôm trước mà bác sĩ này chưa hoàn tất. */
+    List<AppointmentView> unfinished(Actor actor);
 
     Encounter encounter(Actor actor, String encounterId);
 

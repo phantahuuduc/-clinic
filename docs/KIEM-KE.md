@@ -33,3 +33,20 @@
 | 20 | Nhật ký “không sửa được” chỉ dựa vào quyền tài khoản CSDL | Trigger chặn UPDATE và DELETE trên bảng nhật ký, kể cả khi cấp nhầm quyền |
 | 21 | Lịch chờ xác nhận thuộc ca đang xử lý | Không duyệt được, phải chuyển hoặc hủy |
 | 22 | Bệnh nhân hủy lịch **chờ xác nhận** sát giờ | Luôn cho hủy; hạn 2 giờ chỉ áp dụng cho lịch đã xác nhận |
+
+## Đợt soát thứ hai, 25/12/2026
+
+Cách soát: gọi mọi API bằng năm loại người dùng (khách lạ, bệnh nhân, lễ tân, bác sĩ, chủ phòng khám); thử hơn 60 ca biên trên hệ thống đang chạy; mở 29 trang ở ba cỡ màn hình, nền sáng và tối, đo tương phản và tràn ngang bằng axe. Phân quyền không có chỗ hở. Các lỗi tìm thấy:
+
+| # | Mức | Lỗi | Sửa |
+| --- | --- | --- | --- |
+| 23 | Nặng | Bác sĩ nghỉ đột xuất, lễ tân chuyển khách sang bác sĩ có giá khác thì luôn bị từ chối: màn hình gửi giá mới, máy chủ giữ giá cũ. Khách tự đổi giờ sau khi phòng khám tăng giá cũng vậy | Máy chủ trả giờ trống kèm đúng giá sẽ áp dụng cho lịch đang đổi (QT-27b) |
+| 24 | Nặng | Phiếu khám bác sĩ chưa hoàn tất trong ngày thì hôm sau mất khỏi màn hình, không khóa được, quầy không thu được tiền | Mục “Chưa hoàn tất từ hôm trước”; không khóa được tài khoản bác sĩ còn phiếu dở (QT-28) |
+| 25 | Nặng | Bác sĩ về giữa ca, khách đã quá giờ hẹn mà còn ngồi chờ không nằm trong danh sách phải xử lý; ca đóng, khách bị quên | Khách đã tiếp đón luôn nằm trong danh sách (QT-08b) |
+| 26 | Nặng | Máy chủ nhận đơn có hai dòng cùng một thuốc, người bệnh có thể uống gấp đôi | Từ chối, và nhắc khi hai thuốc chung hoạt chất (QT-29) |
+| 27 | Vừa | Ngừng nhận một dịch vụ thì khách đã đặt dịch vụ đó không đổi được giờ | Lịch cũ vẫn đổi được với chính bác sĩ đó (QT-30) |
+| 28 | Vừa | Xếp được ca vào phòng đã ngừng dùng; bác sĩ không tồn tại gây lỗi 500 | Kiểm tra trước khi xếp; phòng còn ca thì chưa ngừng dùng được (QT-31) |
+| 29 | Vừa | Hai lễ tân cùng gọi nhắc một khách, người bấm sau ghi đè, có thể hủy nhầm lịch | Kết quả đã ghi thì không sửa được, trừ “không nghe máy” (TD-05) |
+| 30 | Vừa | Biểu mẫu chọn sẵn giới tính Nữ, bấm nhanh là hồ sơ sai | Không chọn sẵn, bắt buộc chọn |
+| 31 | Nhẹ | Nền tối: chữ trắng trên nút xanh chỉ đạt 3,97:1 | Đổi sắc xanh nền tối, đạt trên 4,5:1 |
+| 32 | Nhẹ | Điện thoại: bảng Lịch khám vỡ chữ, thanh mục không cuộn tới mục đang mở, bảng gọi số tràn ngang, không có lối vào trang Bác sĩ | Sửa bố cục và thêm mục |

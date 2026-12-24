@@ -22,6 +22,7 @@ import vn.songtu.clinic.application.booking.Appointment.CancelBy;
 import vn.songtu.clinic.application.booking.in.BookingUseCases.Book;
 import vn.songtu.clinic.application.booking.in.BookingUseCases.CallResult;
 import vn.songtu.clinic.application.booking.in.BookingUseCases.Reschedule;
+import vn.songtu.clinic.application.catalog.in.CatalogViews.Service;
 import vn.songtu.clinic.application.catalog.in.CatalogViews.ServicePrice;
 import vn.songtu.clinic.application.patient.in.PatientUseCases.DeskPatient;
 import vn.songtu.clinic.application.shared.Actor;
@@ -361,5 +362,52 @@ class BookingIT {
         assertEquals(1, w.booking.search(w.desk, null, null, null, "0905 550 119", 0, 50).total());
         assertEquals(1, w.booking.search(w.desk, WED, WED, null, null, 1, 1).items().size());
         assertEquals(0, w.booking.search(w.desk, MONDAY, MONDAY, null, null, 0, 50).total());
+    }
+
+    private long quoted(Actor who, String id, World.Doctor d) {
+        return w.booking.openings(who, id, WED, WED).stream().filter(o -> o.doctorId().equals(d.id())).findFirst().orElseThrow().price();
+    }
+
+    @Test
+    @DisplayName("QT-27b: giá hiện ở màn hình đổi lịch luôn là giá máy chủ sẽ áp dụng, kể cả khi phòng khám vừa tăng giá hoặc hủy ca")
+    void quotedPriceIsTheOneCharged() {
+        w.shift(binh, w.p2, WED, "08:00", "11:00");
+        String a = w.book(ha, an, WED, "08:00").appointment().id();
+        var s = w.catalogStore.service(w.khamNoi).orElseThrow();
+        w.catalog.saveService(w.admin, s.id(), new Service(s.id(), s.specialtyId(), null, s.name(), null, s.kind(), 300_000, s.durationMin(), false, List.of()));
+        assertEquals(200_000, quoted(ha, a, an), "cùng bác sĩ thì giữ giá đã chốt");
+        assertEquals(250_000, quoted(ha, a, binh));
+        assertEquals(200_000, w.booking.rescheduleMine(ha, a, to(an, WED, "09:00", quoted(ha, a, an))).appointment().price());
+
+        w.schedule.cancel(w.admin, shift, null, "Bác sĩ ốm");
+        assertEquals(200_000, quoted(w.desk, a, binh), "phòng khám hủy ca thì khách không trả thêm");
+        assertEquals(200_000, w.booking.reschedule(w.desk, a, to(binh, WED, "09:00", quoted(w.desk, a, binh))).price());
+        refused("NOT_FOUND", () -> w.booking.openings(w.patient("Lê Minh", "0905550119"), a, WED, WED));
+    }
+
+    @Test
+    @DisplayName("QT-30: dịch vụ vừa ngừng nhận khách thì không đặt mới được, nhưng lịch đã đặt vẫn đổi giờ được")
+    void hiddenServiceKeepsOldBookings() {
+        String a = w.book(ha, an, WED, "08:00").appointment().id();
+        var s = w.catalogStore.service(w.khamNoi).orElseThrow();
+        w.catalog.saveService(w.admin, s.id(), new Service(s.id(), s.specialtyId(), null, s.name(), null, s.kind(), s.price(), s.durationMin(), true, List.of()));
+        assertTrue(w.schedule.availability(w.khamNoi, null, WED, WED, false).isEmpty());
+        Actor minh = w.patient("Lê Minh", "0905550119");
+        refused("NOT_OFFERED", () -> w.book(minh, an, WED, "09:00"));
+        assertEquals(200_000, quoted(ha, a, an));
+        assertEquals(at(WED, "09:30"), w.booking.rescheduleMine(ha, a, to(an, WED, "09:30", 200_000)).appointment().startAt());
+    }
+
+    @Test
+    @DisplayName("TD-05: hai lễ tân cùng gọi một khách, người bấm sau không ghi đè kết quả đã có")
+    void callResultIsFinal() {
+        String p = w.walkInProfile("Trịnh Văn Sáu", 70);
+        var a = w.booking.bookByPhone(w.desk, new Book(p, w.khamNoi, an.id(), at(WED, "08:00"), null, 200_000L, null), Ids.next());
+        w.clock.at(WED.minusDays(1), "08:00");
+        w.booking.remind();
+        String call = w.booking.calls(w.desk).getFirst().id();
+        w.booking.finishCall(w.desk, call, CallResult.COMING, null);
+        refused("CALL_DONE", () -> w.booking.finishCall(w.desk, call, CallResult.CANCELLED, null));
+        assertEquals(CONFIRMED, w.appointments.find(a.id()).orElseThrow().status());
     }
 }

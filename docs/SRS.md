@@ -438,6 +438,12 @@ Nguồn gốc từng mục nằm trong [KIEM-KE.md](KIEM-KE.md).
 | QT-25 | Ca đã hủy và xử lý xong thì khung giờ bị xóa, bác sĩ và phòng xếp được ca khác cùng giờ. |
 | QT-26 | Khách đã tiếp đón chuyển được sang bác sĩ khác trong ngày: cấp số mới ở phòng mới, giữ giá và mốc thứ tự cũ. |
 | QT-27 | Đặt hoặc đổi lịch phải kèm giá khách đã thấy. Giá khác hiện hành thì dừng lại để khách xác nhận. |
+| QT-08b | Bác sĩ về giữa ca: mọi khách đã tiếp đón mà chưa vào phòng đều phải được chuyển hoặc cho về trước khi đóng ca, kể cả khách đã quá giờ hẹn. |
+| QT-27b | Khi đổi lịch, giá hiện trên màn hình là giá máy chủ sẽ áp dụng: cùng bác sĩ hoặc do phòng khám hủy ca thì giữ giá đã chốt. |
+| QT-28 | Phiếu khám chưa hoàn tất qua ngày vẫn hiện cho bác sĩ đến khi hoàn tất. Bác sĩ còn phiếu dở thì chưa khóa được tài khoản. |
+| QT-29 | Một đơn không có hai dòng cùng một thuốc. Hai thuốc chung hoạt chất thì nhắc bác sĩ kiểm tra tổng liều. |
+| QT-30 | Dịch vụ ngừng nhận khách thì không đặt mới được; lịch đã đặt vẫn đổi giờ được với bác sĩ cũ. |
+| QT-31 | Ca trực chỉ xếp cho bác sĩ đang làm việc, vào phòng đang dùng. Phòng còn ca sắp tới thì chưa ngừng dùng được. |
 
 | Mã | Yêu cầu | Tiêu chí chấp nhận | Ưu tiên |
 | --- | --- | --- | --- |

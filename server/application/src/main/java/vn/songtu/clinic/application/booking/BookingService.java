@@ -7,6 +7,7 @@ import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Function;
 import vn.songtu.clinic.application.booking.Appointment.CancelBy;
 import vn.songtu.clinic.application.booking.Appointment.Source;
@@ -25,6 +26,7 @@ import vn.songtu.clinic.application.patient.Patient;
 import vn.songtu.clinic.application.patient.out.PatientStore;
 import vn.songtu.clinic.application.reception.in.ReceptionViews.Position;
 import vn.songtu.clinic.application.schedule.Shift;
+import vn.songtu.clinic.application.schedule.in.ScheduleUseCases.Availability;
 import vn.songtu.clinic.application.schedule.out.ShiftStore;
 import vn.songtu.clinic.application.shared.Actor;
 import vn.songtu.clinic.application.shared.Page;
@@ -61,6 +63,7 @@ public final class BookingService implements BookingUseCases, BookingJobs {
     private final ShiftStore shifts;
     private final SettingsStore settings;
     private final BookingMails mails;
+    private final OpenTimes openTimes;
     private final Function<String, Position> positions;
     private final FollowUpLinks followUps;
     private final RateLimiter limiter;
@@ -69,7 +72,7 @@ public final class BookingService implements BookingUseCases, BookingJobs {
     private final Clock clock;
 
     public BookingService(AppointmentStore store, IdempotencyStore keys, PatientStore patients, CatalogStore catalog, ShiftStore shifts, SettingsStore settings,
-                          BookingMails mails, Function<String, Position> positions, FollowUpLinks followUps, RateLimiter limiter, AuditTrail audit, UnitOfWork tx, Clock clock) {
+                          OpenTimes openTimes, BookingMails mails, Function<String, Position> positions, FollowUpLinks followUps, RateLimiter limiter, AuditTrail audit, UnitOfWork tx, Clock clock) {
         this.store = store;
         this.keys = keys;
         this.patients = patients;
@@ -77,12 +80,19 @@ public final class BookingService implements BookingUseCases, BookingJobs {
         this.shifts = shifts;
         this.settings = settings;
         this.mails = mails;
+        this.openTimes = openTimes;
         this.positions = positions;
         this.followUps = followUps;
         this.limiter = limiter;
         this.audit = audit;
         this.tx = tx;
         this.clock = clock;
+    }
+
+    /** Giờ còn trống, do phần ca trực cung cấp. */
+    @FunctionalInterface
+    public interface OpenTimes {
+        List<Availability> find(String serviceId, String doctorId, LocalDate from, LocalDate to, boolean desk);
     }
 
     // ---- Bệnh nhân
@@ -184,6 +194,18 @@ public final class BookingService implements BookingUseCases, BookingJobs {
         return view(id);
     }
 
+    /** Giá do máy chủ tính ở cả hai bước xem và đổi, nên màn hình không bao giờ gửi sai giá (QT-07, QT-27). */
+    @Override
+    public List<Availability> openings(Actor actor, String id, LocalDate from, LocalDate to) {
+        boolean desk = actor.must(Role.PATIENT, Role.RECEPTIONIST, Role.ADMIN).role() != Role.PATIENT;
+        if (!desk) requireOwn(actor, id);
+        Appointment a = store.find(id).orElseThrow(() -> BusinessException.notFound("lịch hẹn"));
+        boolean clinicFault = clinicFault(a);
+        List<Availability> open = openTimes.find(a.serviceId(), null, from, to, desk);
+        if (open.isEmpty()) open = openTimes.find(a.serviceId(), a.doctorId(), from, to, desk);
+        return open.stream().map(o -> keepsPrice(a, o.doctorId(), clinicFault) ? new Availability(o.doctorId(), o.doctorName(), o.date(), a.price(), o.starts()) : o).toList();
+    }
+
     @Override
     public AppointmentView cancel(Actor actor, String id, String reason, boolean byPatient) {
         actor.must(Role.RECEPTIONIST, Role.ADMIN);
@@ -224,6 +246,9 @@ public final class BookingService implements BookingUseCases, BookingJobs {
         new Checks().that(result != null, "result", "Chọn kết quả cuộc gọi.").optional(note, "note", "Ghi chú", 200).done();
         tx.run(() -> {
             AppointmentStore.Call c = store.call(callId).orElseThrow(() -> BusinessException.notFound("cuộc gọi"));
+            if (c.result() != null && !CallResult.NO_ANSWER.name().equals(c.result())) {
+                throw BusinessException.conflict("CALL_DONE", "Người khác vừa gọi khách này xong. Danh sách đã được tải lại.");
+            }
             store.finishCall(callId, result.name(), Text.cleanOrNull(note), actor.userId(), clock.instant());
             Appointment a = lock(c.appointmentId());
             if (result == CallResult.CANCELLED && a.status().isUpcoming()) {
@@ -312,9 +337,13 @@ public final class BookingService implements BookingUseCases, BookingJobs {
         if (!c.startAt().isAfter(now)) throw BusinessException.invalid("TOO_LATE", "Giờ này đã qua.");
         String doctorId = c.doctorId() == null ? a.doctorId() : c.doctorId();
         if (doctorId.equals(a.doctorId()) && c.startAt().equals(a.startAt())) throw BusinessException.invalid("SAME_TIME", "Giờ mới trùng giờ cũ.");
-        boolean clinicFault = shifts.find(a.shiftId()).orElseThrow().status() == ShiftStatus.RESOLVING;
-        OfferedService offer = offer(doctorId, a.serviceId());
-        long price = doctorId.equals(a.doctorId()) || clinicFault ? a.price() : offer.price();
+        boolean clinicFault = clinicFault(a);
+        boolean sameDoctor = doctorId.equals(a.doctorId());
+        // Dịch vụ vừa ngừng nhận khách mới thì lịch đã đặt vẫn đổi giờ được với chính bác sĩ đó (QT-30).
+        OfferedService offer = catalog.offer(doctorId, a.serviceId()).or(() -> sameDoctor ? catalog.service(a.serviceId())
+            .map(s -> new OfferedService(s.id(), s.name(), a.price(), s.durationMin())) : Optional.empty())
+            .orElseThrow(() -> BusinessException.invalid("NOT_OFFERED", "Bác sĩ không thực hiện dịch vụ này."));
+        long price = keepsPrice(a, doctorId, clinicFault) ? a.price() : offer.price();
         requirePrice(c.expectedPrice(), price);
         List<Slot> run = run(doctorId, c.startAt(), offer.durationMin(), a.id(), a.serviceId());
         Instant end = run.getLast().endAt();
@@ -330,6 +359,11 @@ public final class BookingService implements BookingUseCases, BookingJobs {
         store.log(a.id(), "MOVE", a.status(), a.status(), actor.userId(), VnTime.full(a.startAt()) + " → " + VnTime.full(c.startAt()), now);
         mails.moved(view(a.id()), clinicFault);
     }
+
+    private boolean clinicFault(Appointment a) { return shifts.find(a.shiftId()).orElseThrow().status() == ShiftStatus.RESOLVING; }
+
+    /** Cùng bác sĩ, hoặc phòng khám hủy ca, thì khách trả đúng giá đã chốt lúc đặt. */
+    private static boolean keepsPrice(Appointment a, String doctorId, boolean clinicFault) { return clinicFault || doctorId.equals(a.doctorId()); }
 
     private void cancel(Actor actor, Appointment a, CancelBy by, String reason, String mailLead, boolean mustReach) {
         Instant now = clock.instant();

@@ -26,6 +26,9 @@ public interface EncounterStore {
 
     Optional<String> idByAppointment(String appointmentId);
 
+    /** Lịch hẹn còn Đang khám của bác sĩ này mà ngày khám đã qua, cũ nhất trước. */
+    List<String> unfinished(String doctorId, Instant before);
+
     /** False nếu phiên bản trong CSDL đã khác. */
     boolean saveNotes(String id, int version, Notes notes);
 

@@ -4,7 +4,7 @@ import { Link } from 'react-router';
 import { queryClient, useSession } from '@/api/queries';
 import { clinical, type QueueEntry, reception } from '@/api/schema';
 import { entryNote } from '@/desk/DeskPage';
-import { dmy, today, weekdayName } from '@/lib/time';
+import { dayOf, dmy, today, weekdayName } from '@/lib/time';
 import { useAction } from '@/lib/useAction';
 import { Avatar, Loaded } from '@/ui/Bits';
 import { Alert } from '@/ui/Form';
@@ -14,8 +14,9 @@ import { EncounterForm } from './EncounterForm';
 export function ExamPage() {
   const { me } = useSession();
   const queue = useQuery({ queryKey: ['my-queue'], queryFn: reception.myQueue, refetchInterval: 6000 });
+  const old = useQuery({ queryKey: ['unfinished'], queryFn: clinical.unfinished, refetchInterval: 60_000 });
   const [picked, setPicked] = useState<string | null>(null);
-  const refresh = () => queryClient.invalidateQueries({ queryKey: ['my-queue'] });
+  const refresh = () => queryClient.invalidateQueries({ predicate: (q) => ['my-queue', 'unfinished'].includes(String(q.queryKey[0])) });
   const act = useAction(async (work: () => Promise<QueueEntry>, done?: (q: QueueEntry) => string) => { const q = await work(); await refresh(); if (done) toast(done(q)); return q; });
   const list = (queue.data ?? []).filter((q) => q.status !== 'CANCELLED');
   const active = list.filter((q) => q.status !== 'DONE');
@@ -24,6 +25,7 @@ export function ExamPage() {
   const called = list.find((q) => q.status === 'CALLED');
   // Khách đang chờ kết quả cũng mở được phiếu, để bác sĩ nhập kết quả khi khách chưa quay lại.
   const current = active.find((q) => q.id === picked && (q.status === 'IN_ROOM' || q.status === 'WAITING_RESULT')) ?? inRoom;
+  const overdue = old.data?.find((a) => a.id === picked);
   const waiting = active.some((q) => q.status === 'WAITING');
   return (
     <div className="page">
@@ -55,9 +57,16 @@ export function ExamPage() {
           {active.filter((q) => q.status === 'WAITING_RESULT').map((q) => (
             <button key={q.id} type="button" className="t" disabled={act.busy} onClick={() => void act.run(() => reception.resultReady(q.id), () => 'Đã đưa khách lại hàng đợi')}>{q.label} đã có kết quả</button>
           ))}
+          {old.data && old.data.length > 0 && (
+            <section className="overdue">
+              <h2>Chưa hoàn tất từ hôm trước</h2>
+              <p className="mute sm">Quầy chưa thu được tiền cho đến khi bạn hoàn tất.</p>
+              {old.data.map((a) => <button key={a.id} type="button" className={a.id === overdue?.id ? 'q on' : 'q'} onClick={() => setPicked(a.id)}><b>{a.patientName}</b><span className="mute sm">Khám {dmy(dayOf(a.startAt))}</span></button>)}
+            </section>
+          )}
           {done.length > 0 && <details><summary>Đã khám hôm nay ({done.length})</summary><ul className="tl">{done.map((q) => <DoneRow key={q.id} entry={q} />)}</ul></details>}
         </div>
-        {current ? <Current key={current.id} entry={current} onLeave={() => { setPicked(null); void refresh(); }} /> : (
+        {overdue || current ? <Current key={overdue?.id ?? current!.id} appointmentId={overdue?.id ?? current!.appointmentId} ticketId={!overdue && current?.status === 'IN_ROOM' ? current.id : null} onLeave={() => { setPicked(null); void refresh(); }} /> : (
           <div className="none"><h2>Chưa có ca đang khám</h2><p className="mute">Gọi khách tiếp theo để mở phiếu khám.</p></div>
         )}
       </div>
@@ -65,9 +74,9 @@ export function ExamPage() {
   );
 }
 
-function Current({ entry, onLeave }: { entry: QueueEntry; onLeave: () => void }) {
-  const encounter = useQuery({ queryKey: ['encounter', entry.appointmentId], queryFn: () => clinical.byAppointment(entry.appointmentId), staleTime: Infinity, gcTime: 0 });
-  return <Loaded query={encounter}>{(e) => <EncounterForm key={e.id} initial={e} ticketId={entry.status === 'IN_ROOM' ? entry.id : null} onLeave={onLeave} />}</Loaded>;
+function Current({ appointmentId, ticketId, onLeave }: { appointmentId: string; ticketId: string | null; onLeave: () => void }) {
+  const encounter = useQuery({ queryKey: ['encounter', appointmentId], queryFn: () => clinical.byAppointment(appointmentId), staleTime: Infinity, gcTime: 0 });
+  return <Loaded query={encounter}>{(e) => <EncounterForm key={e.id} initial={e} ticketId={ticketId} onLeave={onLeave} />}</Loaded>;
 }
 
 function DoneRow({ entry }: { entry: QueueEntry }) {

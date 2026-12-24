@@ -314,3 +314,16 @@ th.r {
   margin-top: 18px;
   border-bottom: 0;
 }
+
+.overdue {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.overdue .q {
+  grid-template-columns: minmax(0, 1fr);
+  padding-left: 0;
+}
+.overdue .q.on {
+  padding-left: 10px;
+}
