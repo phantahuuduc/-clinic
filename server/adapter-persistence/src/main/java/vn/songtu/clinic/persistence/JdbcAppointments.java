@@ -82,12 +82,12 @@ public final class JdbcAppointments implements AppointmentStore, IdempotencyStor
 
     @Override
     public List<AppointmentView> activeInShift(String shiftId, Instant from) {
-        return db.sql(VIEW + " WHERE a.shift_id = :s AND a.end_at > :f AND a.status IN " + ACTIVE + " ORDER BY a.start_at").p("s", shiftId).p("f", from).list(AppointmentView.class);
+        return db.sql(VIEW + " WHERE a.shift_id = :s AND (a.end_at > :f OR a.status = 'CHECKED_IN') AND a.status IN " + ACTIVE + " ORDER BY a.start_at").p("s", shiftId).p("f", from).list(AppointmentView.class);
     }
 
     @Override
     public int active(String shiftId, Instant from) {
-        return (int) db.sql("SELECT COUNT(*) FROM appointments WHERE shift_id = :s AND end_at > :f AND status IN " + ACTIVE).p("s", shiftId).p("f", from).count();
+        return (int) db.sql("SELECT COUNT(*) FROM appointments WHERE shift_id = :s AND (end_at > :f OR status = 'CHECKED_IN') AND status IN " + ACTIVE).p("s", shiftId).p("f", from).count();
     }
 
     @Override

@@ -9,7 +9,7 @@ import { Head, Loaded } from '@/ui/Bits';
 import { Alert } from '@/ui/Form';
 import { toast } from '@/ui/Toast';
 import type { Opening } from './slots';
-import { openOn, Step, Summary, TimeStep, useOpenings } from './Steps';
+import { openOn, Step, Summary, TimeStep, useMoveOpenings } from './Steps';
 
 export function ReschedulePage() {
   const { id = '' } = useParams();
@@ -21,7 +21,7 @@ function Reschedule({ ticket }: { ticket: Ticket }) {
   const a = ticket.appointment;
   const navigate = useNavigate();
   const { data: clinic } = useClinic();
-  const free = useOpenings(a.serviceId, false);
+  const free = useMoveOpenings(a.id, false);
   const [picked, setPicked] = useState<Opening | null>(null);
   const [date, setDate] = useState('');
   const list = (free.data ?? []).filter((o) => o.doctorId === a.doctorId);

@@ -9,6 +9,12 @@ interface Hit { index: number; drug: string; allergy: string }
 
 export const allergyHits = (error: ApiError | null): Hit[] => (error?.code === 'ALLERGY' ? (error.data.hits as Hit[]) : []);
 
+/** Hai thuốc có chung ít nhất một hoạt chất, ví dụ Hapacol và Panadol Extra. */
+export const sameDrug = (a: string, b: string | null) => {
+  const parts = (s: string) => s.toLowerCase().split(/[,+;]/).map((x) => x.trim()).filter(Boolean);
+  return b !== null && parts(a).some((x) => parts(b).includes(x));
+};
+
 const DOSES = [['morning', 'Sáng'], ['noon', 'Trưa'], ['afternoon', 'Chiều'], ['evening', 'Tối']] as const;
 
 export function PrescriptionEditor({ items, longTerm, note, error, onChange }: {
@@ -21,6 +27,7 @@ export function PrescriptionEditor({ items, longTerm, note, error, onChange }: {
     <>
       {items.map((d, i) => {
         const hit = hits.find((h) => h.index === i);
+        const twin = items.find((o, n) => n < i && o.ingredient && sameDrug(o.ingredient, d.ingredient));
         return (
           <div className="rx" key={d.medicineId} role="group" aria-label={d.name}>
             <b className="rxn">{d.name}<span className="mute sm">{d.ingredient}</span></b>
@@ -35,6 +42,7 @@ export function PrescriptionEditor({ items, longTerm, note, error, onChange }: {
                 <TextField label="Lý do vẫn kê (ghi vào nhật ký)" value={d.allergyReason ?? ''} maxLength={300} onText={(v) => set(i, { allergyReason: v || null })} />
               </div>
             )}
+            {twin && <p className="nt note">Cùng hoạt chất với {twin.name}. Kiểm tra tổng liều mỗi ngày trước khi kê cả hai.</p>}
             {problem(i) && <p className="ferr nt">{problem(i)}</p>}
           </div>
         );

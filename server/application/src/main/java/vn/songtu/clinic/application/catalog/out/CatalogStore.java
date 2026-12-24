@@ -39,6 +39,9 @@ public interface CatalogStore {
     /** Tên trùng, mã trùng thì trả về true. {@code table} là tên bảng danh mục. */
     boolean nameTaken(String table, String name, String exceptId);
 
+    /** Số lượt đang khám dở của bác sĩ này, tính cả những ngày trước. */
+    int openVisits(String doctorId);
+
     void updateUser(String userId, String fullName, String phone);
 
     void saveDoctor(String userId, String fullName, StaffDoctor d);

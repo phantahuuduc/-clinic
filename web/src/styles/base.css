@@ -26,7 +26,7 @@
 /* Bảng màu lấy từ nội thất phòng khám: tường trắng, biển xanh y tế, gỗ sồi. Đỏ chỉ dùng cho cảnh báo. */
 :root {
   color-scheme: light dark;
-  --pri: light-dark(#0f5f94, #2f86bf);
+  --pri: light-dark(#0f5f94, #1d6797);
   --pri2: light-dark(#0b3854, #0a2c42);
   --soft: light-dark(#e7f0f6, #17344a);
   --link: light-dark(#0f5f94, #8cc6ea);

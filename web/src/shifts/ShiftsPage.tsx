@@ -40,7 +40,7 @@ function Week({ days, shifts, rooms, onOpen }: { days: string[]; shifts: ShiftVi
   const doctors = [...new Map(shifts.map((s) => [s.doctorId, s.doctorName]))];
   const shown = days.filter((d) => weekdayName(d) !== 'Chủ nhật' || shifts.some((s) => s.workDate === d));
   return (
-    <div className="scroll box">
+    <div className="scroll box" tabIndex={0} role="region" aria-label="Ca trực trong tuần, cuộn ngang để xem đủ ngày">
       <table className="wk">
         <thead><tr><th>Bác sĩ</th>{shown.map((d) => <th key={d} className={d === today() ? 'here' : ''}>{weekdayName(d)} {dm(d)}</th>)}</tr></thead>
         <tbody>{doctors.map(([id, name]) => (

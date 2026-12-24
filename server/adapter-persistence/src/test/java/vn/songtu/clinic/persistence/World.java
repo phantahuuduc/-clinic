@@ -159,7 +159,7 @@ final class World {
     private final VisitListener everyone = VisitListener.all(visits, billing);
     final ReceptionService reception = new ReceptionService(new JdbcTickets(db), appointments, appointments, patientStore, patients, catalogStore, shiftStore, shared,
         billing, everyone, shared, TestDb.TX, clock);
-    final BookingService booking = new BookingService(appointments, appointments, patientStore, catalogStore, shiftStore, shared, bookingMails, reception::position, encounters,
+    final BookingService booking = new BookingService(appointments, appointments, patientStore, catalogStore, shiftStore, shared, schedule::availability, bookingMails, reception::position, encounters,
         (k, n, win) -> { }, shared, TestDb.TX, clock);
 
     final ReviewService reviews = new ReviewService(new JdbcReviews(db), appointments, shared, TestDb.TX, clock);

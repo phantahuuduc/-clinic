@@ -5,9 +5,11 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import vn.songtu.clinic.application.booking.Appointment;
 import vn.songtu.clinic.application.booking.in.AppointmentView;
 import vn.songtu.clinic.application.booking.out.AppointmentStore;
@@ -144,6 +146,12 @@ public final class ClinicalService implements ClinicalUseCases, VisitListener {
         return view(h, actor);
     }
 
+    /** QT-28: phiếu khám dở từ hôm trước không còn trong hàng đợi, bác sĩ vẫn phải thấy để hoàn tất thì quầy mới thu được tiền. */
+    @Override
+    public List<AppointmentView> unfinished(Actor actor) {
+        return store.unfinished(doctorOf(actor), VnTime.startOf(today())).stream().map(id -> appointments.view(id).orElseThrow()).toList();
+    }
+
     @Override
     public Encounter saveNotes(Actor actor, String id, int version, Notes raw) {
         Notes n = checked(raw);
@@ -272,7 +280,7 @@ public final class ClinicalService implements ClinicalUseCases, VisitListener {
     /** QT-15: đơn đã phát hành không sửa, chỉ thay bằng đơn mới. */
     @Override
     public Encounter replacePrescription(Actor actor, String prescriptionId, PrescriptionForm form, String reason) {
-        new Checks().text(reason, "reason", "Lý do thay đơn", 300).that(form.items() != null && !form.items().isEmpty(), "items", "Đơn phải có ít nhất một thuốc.").done();
+        new Checks().text(reason, "reason", "Lý do thay đơn", 300).that(form != null && form.items() != null && !form.items().isEmpty(), "items", "Đơn phải có ít nhất một thuốc.").done();
         checkPrescription(form);
         return tx.call(() -> {
             String id = store.encounterOfPrescription(prescriptionId).orElseThrow(() -> BusinessException.notFound("đơn thuốc"));
@@ -427,7 +435,13 @@ public final class ClinicalService implements ClinicalUseCases, VisitListener {
         Checks c = new Checks().that(f.items().size() <= 20, "items", "Một đơn có tối đa 20 thuốc.").optional(f.note(), "note", "Ghi chú", 500)
             .that(f.weightKg() == null || f.weightKg() > 0.5 && f.weightKg() < 300, "weightKg", "Cân nặng không hợp lệ.")
             .optional(f.companionName(), "companionName", "Người đưa khám", 100);
-        for (int i = 0; i < f.items().size(); i++) f.items().get(i).check(c, i, f.longTerm());
+        Set<String> seen = new HashSet<>();
+        for (int i = 0; i < f.items().size(); i++) {
+            DrugLine d = f.items().get(i);
+            d.check(c, i, f.longTerm());
+            // QT-29: hai dòng cùng một thuốc thì người bệnh uống gấp đôi mà không ai nhận ra.
+            c.that(d.medicineId() == null || seen.add(d.medicineId()), "items[" + i + "].name", d.name() + " đã có trong đơn. Gộp liều vào một dòng.");
+        }
         c.done();
     }
 

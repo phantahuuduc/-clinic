@@ -252,4 +252,19 @@ class ScheduleIT {
         refused("INVALID", () -> w.schedule.delay(w.desk, id, 999));
         assertEquals(20, w.schedule.list(w.desk, TUESDAY, TUESDAY, null).getFirst().delayMin());
     }
+
+    @Test
+    @DisplayName("QT-31: chỉ xếp ca cho bác sĩ đang làm việc, vào phòng đang dùng; phòng còn ca thì chưa ngừng dùng được")
+    void shiftNeedsActiveDoctorAndRoom() {
+        refused("INVALID", () -> w.shift(new World.Doctor("khong-co", an.actor()), w.p1, TUESDAY, "08:00", "11:00"));
+        refused("INVALID", () -> w.shift(an, "khong-co", TUESDAY, "08:00", "11:00"));
+        w.catalog.setStaffActive(w.admin, binh.actor().userId(), false);
+        refused("INVALID", () -> w.shift(binh, w.p1, TUESDAY, "08:00", "11:00"));
+        String id = w.shift(an, w.p1, TUESDAY, "08:00", "11:00");
+        Room hidden = new Room(w.p1, "P1", "Phòng khám 1", RoomKind.EXAM, true);
+        refused("HAS_SHIFTS", () -> w.catalog.saveRoom(w.admin, w.p1, hidden));
+        w.schedule.cancel(w.admin, id, null, "Sửa phòng");
+        w.catalog.saveRoom(w.admin, w.p1, hidden);
+        refused("INVALID", () -> w.shift(an, w.p1, TUESDAY, "08:00", "11:00"));
+    }
 }

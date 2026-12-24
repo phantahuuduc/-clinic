@@ -253,6 +253,8 @@ Tiền tố `/api/v1`, dữ liệu JSON. Bảng dưới là các đường dẫn
 | Phương thức | Đường dẫn | Việc làm | Mã lỗi chính |
 | --- | --- | --- | --- |
 | GET | /doctor/queue | Hàng đợi của tôi |  |
+| GET | /doctor/unfinished | Lượt khám từ hôm trước chưa hoàn tất (QT-28) |  |
+| GET | /me/appointments/{id}/openings, /desk/appointments/{id}/openings?from&to | Giờ trống để đổi lịch này, kèm giá sẽ áp dụng (QT-27b) | 404 |
 | POST | /doctor/queue/call-next, /doctor/tickets/{id}/recall, /skip | Gọi khách | 409 |
 | POST | /doctor/tickets/{id}/start | Khách đã vào phòng | 409 HAS_OPEN_EXAM |
 | GET, PUT | /doctor/encounters/{id} | Đọc, lưu nháp kèm version | 409 STALE |

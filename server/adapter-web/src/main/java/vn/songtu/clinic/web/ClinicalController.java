@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
+import vn.songtu.clinic.application.booking.in.AppointmentView;
 import vn.songtu.clinic.application.clinical.in.ClinicalUseCases;
 import vn.songtu.clinic.application.clinical.in.ClinicalUseCases.PrescriptionForm;
 import vn.songtu.clinic.application.clinical.in.ClinicalViews.*;
@@ -48,6 +49,9 @@ public class ClinicalController {
 
     @GetMapping("/doctor/appointments/{id}/encounter")
     public Encounter byAppointment(Actor actor, @PathVariable("id") String id) { return clinical.byAppointment(actor, id); }
+
+    @GetMapping("/doctor/unfinished")
+    public List<AppointmentView> unfinished(Actor actor) { return clinical.unfinished(actor); }
 
     @GetMapping("/doctor/encounters/{id}")
     public Encounter encounter(Actor actor, @PathVariable("id") String id) { return clinical.encounter(actor, id); }

@@ -3,6 +3,7 @@ import user from '@testing-library/user-event';
 import { expect, test } from 'vitest';
 import type { Encounter, QueueEntry } from '@/api/schema';
 import { appointment, openApp, Refusal, serve } from '@/test/server';
+import { sameDrug } from './PrescriptionEditor';
 
 const entry: QueueEntry = {
   id: 't1', appointmentId: 'a1', label: 'P1-01', number: 1, status: 'IN_ROOM', priorityReason: null, orderAt: '2027-01-04T01:00:00Z', callCount: 1, calledAt: null, weightKg: null, companionName: null, patientId: 'p1', patientName: 'Nguyễn Thu Hà',
@@ -14,7 +15,7 @@ const encounter = (version: number, more: Partial<Encounter> = {}): Encounter =>
   patient: { id: 'p1', code: 'BN1', fullName: 'Nguyễn Thu Hà', dob: '1990-05-20', age: '36 tuổi', gender: 'FEMALE', allergyStatus: 'HAS', allergies: [{ label: 'Amoxicillin', reaction: null }], chronicNotes: null, needsWeight: false },
   notes, weightKg: null, companionName: null, orders: [], files: [], prescriptions: [], addenda: [], completedAt: null, editable: true, ...more,
 });
-const base = { 'GET /doctor/queue': [entry], 'GET /doctor/appointments/a1/encounter': encounter(1), 'GET /doctor/patients/p1/history': [] };
+const base = { 'GET /doctor/unfinished': [], 'GET /doctor/queue': [entry], 'GET /doctor/appointments/a1/encounter': encounter(1), 'GET /doctor/patients/p1/history': [] };
 
 test('KB-02: tự lưu sau khi ngừng gõ; hoàn tất dùng đúng phiên bản vừa lưu', async () => {
   let version = 1;
@@ -48,4 +49,23 @@ test('QT-15b: trùng dị ứng thì hiện cảnh báo ngay tại dòng thuốc
   await user.type(screen.getByLabelText('Sáng'), '1');
   expect(await screen.findByText(/trùng dị ứng đã khai/, {}, { timeout: 4000 })).toBeVisible();
   expect(screen.getByLabelText(/Lý do vẫn kê/)).toBeVisible();
+});
+
+test('QT-28: phiếu bỏ dở từ hôm trước hiện riêng, mở ra và hoàn tất được', async () => {
+  const old = { ...encounter(1), appointment: { ...encounter(1).appointment, id: 'a0', patientName: 'Lý Hữu Phước', startAt: '2027-01-02T02:00:00Z' } };
+  const api = serve({
+    ...base, 'GET /doctor/queue': [], 'GET /doctor/unfinished': [old.appointment], 'GET /doctor/appointments/a0/encounter': old,
+    'PUT /doctor/encounters/e1': encounter(2), 'POST /doctor/encounters/e1/complete': encounter(3, { status: 'COMPLETED' }),
+  });
+  openApp('/kham', 'DOCTOR');
+  await user.click(await screen.findByRole('button', { name: /Lý Hữu Phước/ }));
+  await user.type(await screen.findByLabelText('Chẩn đoán'), 'Viêm họng');
+  await user.click(screen.getByRole('button', { name: 'Hoàn tất khám' }));
+  await waitFor(() => expect(api.sent('POST', '/doctor/encounters/e1/complete')).toHaveLength(1));
+});
+
+test('QT-29b: hai thuốc cùng hoạt chất thì nhắc kiểm tra tổng liều', () => {
+  expect(sameDrug('Paracetamol', 'Paracetamol, Caffeine')).toBe(true);
+  expect(sameDrug('Paracetamol', 'Ibuprofen')).toBe(false);
+  expect(sameDrug('Paracetamol', null)).toBe(false);
 });

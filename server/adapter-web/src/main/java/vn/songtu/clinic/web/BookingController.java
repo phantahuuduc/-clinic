@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import vn.songtu.clinic.application.booking.in.AppointmentView;
 import vn.songtu.clinic.application.booking.in.BookingUseCases;
 import vn.songtu.clinic.application.booking.in.BookingUseCases.*;
+import vn.songtu.clinic.application.schedule.in.ScheduleUseCases.Availability;
 import vn.songtu.clinic.application.shared.Actor;
 import vn.songtu.clinic.application.shared.Page;
 import vn.songtu.clinic.domain.booking.AppointmentStatus;
@@ -43,6 +44,11 @@ public class BookingController {
     @GetMapping("/me/appointments/{id}")
     public Ticket ticket(Actor actor, @PathVariable("id") String id) { return booking.ticket(actor, id); }
 
+    @GetMapping("/me/appointments/{id}/openings")
+    public List<Availability> myOpenings(Actor actor, @PathVariable("id") String id, @RequestParam("from") LocalDate from, @RequestParam("to") LocalDate to) {
+        return booking.openings(actor, id, from, to);
+    }
+
     @PostMapping("/me/appointments/{id}/reschedule")
     public Ticket rescheduleMine(Actor actor, @PathVariable("id") String id, @RequestBody Reschedule body) { return booking.rescheduleMine(actor, id, body); }
 
@@ -67,6 +73,11 @@ public class BookingController {
 
     @PostMapping("/desk/appointments/{id}/reject")
     public AppointmentView reject(Actor actor, @PathVariable("id") String id, @RequestBody ReasonBody body) { return booking.reject(actor, id, body.reason()); }
+
+    @GetMapping("/desk/appointments/{id}/openings")
+    public List<Availability> openings(Actor actor, @PathVariable("id") String id, @RequestParam("from") LocalDate from, @RequestParam("to") LocalDate to) {
+        return booking.openings(actor, id, from, to);
+    }
 
     @PostMapping("/desk/appointments/{id}/reschedule")
     public AppointmentView reschedule(Actor actor, @PathVariable("id") String id, @RequestBody Reschedule body) { return booking.reschedule(actor, id, body); }

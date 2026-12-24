@@ -13,6 +13,7 @@ import vn.songtu.clinic.application.catalog.in.CatalogUseCases.DoctorFilter;
 import vn.songtu.clinic.application.catalog.in.CatalogUseCases.Holiday;
 import vn.songtu.clinic.application.catalog.in.CatalogViews.DoctorCard;
 import vn.songtu.clinic.application.catalog.in.CatalogViews.OfferedService;
+import vn.songtu.clinic.application.catalog.in.CatalogViews.Service;
 import vn.songtu.clinic.application.catalog.out.CatalogStore;
 import vn.songtu.clinic.application.clinic.out.SettingsStore;
 import vn.songtu.clinic.application.schedule.in.ScheduleUseCases;
@@ -224,14 +225,22 @@ public final class ScheduleService implements ScheduleUseCases {
             if (doctorId != null && !doctorId.equals(doctor.id())) continue;
             OfferedService offer = doctor.services().stream().filter(s -> s.serviceId().equals(serviceId)).findFirst().orElse(null);
             if (offer == null) continue;
-            Map<LocalDate, List<Instant>> byDay = new TreeMap<>();
-            for (List<Slots.Slot> run : Slots.runs(open.stream().filter(s -> s.doctorId().equals(doctor.id())).map(ShiftStore.OpenSlot::toSlot).toList(), offer.durationMin())) {
-                Instant t = run.getFirst().startAt();
-                byDay.computeIfAbsent(VnTime.date(t), d -> new ArrayList<>()).add(t);
-            }
-            byDay.forEach((day, starts) -> out.add(new Availability(doctor.id(), doctor.fullName(), day, offer.price(), starts)));
+            out.addAll(starts(doctor, open, offer.price(), offer.durationMin()));
+        }
+        if (out.isEmpty() && doctorId != null) { // QT-30: dịch vụ đã ẩn, lịch đặt từ trước vẫn cần thấy giờ trống để đổi
+            catalog.service(serviceId).filter(Service::hidden).ifPresent(s -> catalog.doctor(doctorId, today().getYear())
+                .ifPresent(d -> out.addAll(starts(d, open, s.price(), s.durationMin()))));
         }
         return out;
+    }
+
+    private static List<Availability> starts(DoctorCard doctor, List<ShiftStore.OpenSlot> open, long price, int minutes) {
+        Map<LocalDate, List<Instant>> byDay = new TreeMap<>();
+        for (List<Slots.Slot> run : Slots.runs(open.stream().filter(s -> s.doctorId().equals(doctor.id())).map(ShiftStore.OpenSlot::toSlot).toList(), minutes)) {
+            Instant t = run.getFirst().startAt();
+            byDay.computeIfAbsent(VnTime.date(t), d -> new ArrayList<>()).add(t);
+        }
+        return byDay.entrySet().stream().map(e -> new Availability(doctor.id(), doctor.fullName(), e.getKey(), price, e.getValue())).toList();
     }
 
     private List<PlannedDay> plan(ShiftPlan p) {
@@ -261,8 +270,15 @@ public final class ScheduleService implements ScheduleUseCases {
 
     private ShiftPlan authorised(Actor actor, ShiftPlan p) {
         if (p == null) throw BusinessException.invalid("INVALID", "Thiếu thông tin ca trực.");
-        if (actor.must(Role.ADMIN, Role.DOCTOR).role() == Role.ADMIN) return p;
-        return new ShiftPlan(doctorOf(actor), p.roomId(), p.from(), p.until(), p.weekdays(), p.start(), p.end(), p.slotMinutes(), null);
+        if (actor.must(Role.ADMIN, Role.DOCTOR).role() == Role.ADMIN) return usable(p);
+        return usable(new ShiftPlan(doctorOf(actor), p.roomId(), p.from(), p.until(), p.weekdays(), p.start(), p.end(), p.slotMinutes(), null));
+    }
+
+    /** QT-31: chỉ xếp ca cho bác sĩ đang làm việc, vào phòng đang dùng. */
+    private ShiftPlan usable(ShiftPlan p) {
+        new Checks().that(p.doctorId() != null && catalog.doctor(p.doctorId(), today().getYear()).isPresent(), "doctorId", "Chọn bác sĩ đang làm việc.")
+            .that(catalog.rooms().stream().anyMatch(r -> r.id().equals(p.roomId()) && !r.hidden()), "roomId", "Chọn phòng đang dùng.").done();
+        return p;
     }
 
     private String doctorOf(Actor actor) { return catalog.doctorIdOf(actor.userId()).orElseThrow(() -> BusinessException.notFound("bác sĩ")); }

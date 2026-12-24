@@ -274,4 +274,32 @@ class ClinicalIT {
         assertEquals(1, w.clinical.sweepFollowUps());
         assertTrue(w.clinical.followUps(ha).isEmpty());
     }
+
+    @Test
+    @DisplayName("QT-28: phiếu khám dở từ hôm trước vẫn hiện cho bác sĩ, hoàn tất được và quầy thu được tiền")
+    void unfinishedFromYesterday() {
+        Encounter e = open(me, w.khamNoi);
+        assertTrue(w.clinical.unfinished(an.actor()).isEmpty(), "trong ngày thì đã có ở hàng đợi");
+        w.clock.at(MONDAY.plusDays(1), "08:00");
+        w.reception.closeAbandoned();
+        assertTrue(w.reception.myQueue(an.actor()).isEmpty());
+        assertEquals(List.of(e.appointment().id()), w.clinical.unfinished(an.actor()).stream().map(a -> a.id()).toList());
+        assertTrue(w.clinical.unfinished(binh.actor()).isEmpty());
+        refused("HAS_OPEN_EXAM", () -> w.catalog.setStaffActive(w.admin, an.actor().userId(), false));
+        finish(e, notes("Viêm họng cấp"));
+        assertTrue(w.clinical.unfinished(an.actor()).isEmpty());
+        assertEquals(200_000, w.billing.invoiceOfAppointment(w.desk, e.appointment().id()).remaining());
+    }
+
+    @Test
+    @DisplayName("QT-29: một đơn không có hai dòng cùng một thuốc")
+    void noDuplicateMedicine() {
+        Encounter e = open(me, w.khamNoi);
+        String id = w.catalog.saveMedicine(w.admin, null, new vn.songtu.clinic.application.catalog.in.CatalogViews.Medicine(null, "Hapacol 500", "Paracetamol", "500 mg", "viên", "Uống", false)).id();
+        DrugLine line = new DrugLine(id, "Hapacol 500", "Paracetamol", "500 mg", "viên", "Uống", 1, 0, 0, 1, 5, null, null, null);
+        var x = refusal(() -> w.clinical.savePrescription(an.actor(), e.id(), rx(line, line)));
+        assertEquals("Hapacol 500 đã có trong đơn. Gộp liều vào một dòng.", x.fields().get("items[1].name"));
+        assertEquals(1, w.clinical.savePrescription(an.actor(), e.id(), rx(line)).prescriptions().getFirst().items().size());
+        refused("INVALID", () -> w.clinical.replacePrescription(an.actor(), "x", null, "Sai liều"));
+    }
 }

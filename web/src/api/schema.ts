@@ -1009,6 +1009,8 @@ export const booking = {
   confirm: (id: string) => send<AppointmentView>('POST', `/desk/appointments/${id}/confirm`),
   finishCall: (id: string, body: CallBody) => send<void>('POST', `/desk/calls/${id}`, { body }),
   mine: () => send<Ticket[]>('GET', `/me/appointments`),
+  myOpenings: (id: string, query: { from: string; to: string }) => send<Availability[]>('GET', `/me/appointments/${id}/openings`, { query }),
+  openings: (id: string, query: { from: string; to: string }) => send<Availability[]>('GET', `/desk/appointments/${id}/openings`, { query }),
   reject: (id: string, body: ReasonBody) => send<AppointmentView>('POST', `/desk/appointments/${id}/reject`, { body }),
   reschedule: (id: string, body: Reschedule) => send<AppointmentView>('POST', `/desk/appointments/${id}/reschedule`, { body }),
   rescheduleMine: (id: string, body: Reschedule) => send<Ticket>('POST', `/me/appointments/${id}/reschedule`, { body }),
@@ -1074,6 +1076,7 @@ export const clinical = {
   result: (id: string) => send<Encounter>('GET', `/me/encounters/${id}`),
   saveNotes: (id: string, body: NotesBody) => send<Encounter>('PUT', `/doctor/encounters/${id}`, { body }),
   timeline: (id: string) => send<HistoryItem[]>('GET', `/me/patients/${id}/timeline`),
+  unfinished: () => send<AppointmentView[]>('GET', `/doctor/unfinished`),
 };
 
 export const patient = {

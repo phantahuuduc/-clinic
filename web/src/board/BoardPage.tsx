@@ -28,7 +28,7 @@ export function BoardPage() {
   }, [rooms, sound]);
   return (
     <main className="tv">
-      <header><span className="logo"><Logo /><span>{clinic?.name}</span></span><button type="button" className="b s" aria-pressed={sound} onClick={() => setSound((s) => !s)}>{sound ? 'Tắt loa gọi số' : 'Bật loa gọi số'}</button><time>{clock}</time></header>
+      <header><h1 className="logo"><Logo /><span>{clinic?.name}</span></h1><button type="button" className="b s" aria-pressed={sound} onClick={() => setSound((s) => !s)}>{sound ? 'Tắt loa gọi số' : 'Bật loa gọi số'}</button><time>{clock}</time></header>
       {isError && <p className="note" role="alert">Mất kết nối, đang thử lại. Nghe nhân viên gọi số.</p>}
       <div className="tvr">
         {rooms.map((r) => (
