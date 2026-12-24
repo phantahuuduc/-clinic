@@ -8,6 +8,7 @@ Tên kiểm thử mang mã quy tắc nên tìm được bằng `grep -r "QT-22" 
 | CT-02 | `ScheduleIT` bác sĩ chỉ đăng ký cho mình, chủ phòng khám công bố thì mới có khung giờ |
 | CT-03 | `ScheduleIT` không trùng bác sĩ, không trùng phòng; ca liền kề thì được<br>`ScheduleIT` hai người cùng xếp một phòng một lúc thì chỉ một ca được tạo<br>`SlotsTest` ca phải nằm trong giờ mở cửa |
 | CT-04 | `BookingIT` ca bị hủy, chuyển hoặc hủy hết lịch mới đóng được; giá giữ nguyên, khách không mất lượt đổi<br>`ScheduleIT` ca còn lịch thì khóa khung và chờ xử lý, hết lịch mới đóng được |
+| DG-01 | `ReportIT` một đánh giá mỗi ca, sửa trong 24 giờ, viết trong 30 ngày, tên rút gọn |
 | DM-01 | `ScheduleIT` gói khám phải có dịch vụ bên trong; tên không trùng; đổi giá để lại nhật ký |
 | DM-02 | `ScheduleIT` thuốc tìm được theo tên hoặc hoạt chất, không dấu |
 | DM-03 | `ScheduleIT` tìm bác sĩ không dấu, theo giá riêng, theo ngày còn trống |
@@ -57,6 +58,7 @@ Tên kiểm thử mang mã quy tắc nên tìm được bằng `grep -r "QT-22" 
 | QT-19b | `BillingIT` còn nợ hiện khi khách quay lại, đơn thuốc vẫn in được<br>`BillingRulesTest` trạng thái theo số đã thu; tổng bằng 0 là đã thu |
 | QT-19c | `BillingIT` giảm giá phải duyệt; giảm hết thì phiếu thành Đã thu<br>`BillingIT` hoàn tiền phải duyệt, chỉ ghi sổ khi chi trong ca đang mở, không vượt số đã thu |
 | QT-20 | `ClinicalIT` đề nghị tái khám nhắc trước 3 ngày một lần, đặt rồi hủy thì mở lại, quá 14 ngày thì hết hạn |
+| QT-21 | `ReportIT` một đánh giá mỗi ca, sửa trong 24 giờ, viết trong 30 ngày, tên rút gọn<br>`ReportIT` quá 30 ngày thì không viết được nữa<br>`ReportIT` ẩn nội dung phải có lý do, nhưng sao vẫn tính vào trung bình<br>`ReportRulesTest` hạn viết 30 ngày, hạn sửa 24 giờ |
 | QT-22 | `AccountIT` sai 5 lần thì khóa 15 phút, mật khẩu đúng cũng không vào được, rồi tự mở<br>`AccountIT` quên mật khẩu trả lời như nhau, liên kết dùng một lần trong 15 phút, đăng xuất mọi nơi<br>`LoginGuardTest` lần sai thứ 5 thì khóa đúng 15 phút rồi tự mở<br>`LoginGuardTest` sai rải rác quá 15 phút thì đếm lại từ đầu<br>`LoginGuardTest` hết khóa mà sai tiếp thì chỉ tính là lần đầu |
 | QT-23 | `AccountIT` thư hỏng được thử lại sau 1, 5, 15 phút rồi mới bỏ<br>`BookingIT` nhắc 24 giờ đúng một lần, tính lại khi đổi giờ, lịch đặt sát ngày thì không nhắc<br>`BookingIT` đặt hộ khách không có email thì vào danh sách cần gọi; khách báo hủy thì hủy lịch |
 | QT-24 | `ScheduleIT` thêm ngày nghỉ vào ngày đã có ca thì các ca đó chuyển sang xử lý<br>`SharedTest` 23:59 giờ Việt Nam vẫn thuộc ngày hôm đó |
@@ -65,7 +67,8 @@ Tên kiểm thử mang mã quy tắc nên tìm được bằng `grep -r "QT-22" 
 | QT-27 | `BookingIT` giá chốt lúc đặt; giá đổi giữa chừng thì hỏi lại |
 | QT-A1 | `ScheduleIT` khóa bác sĩ còn ca thì phải xử lý ca trước<br>`ScheduleIT` tạo nhân viên thì gửi thư mời; gửi lại được khi chưa kích hoạt |
 | QT-A2 | `ScheduleIT` đổi cấu hình có hiệu lực ngay, đọc lại đúng, có nhật ký<br>`ClinicSettingsTest` giá trị mặc định khớp các số in đậm trong SRS mục 4<br>`ClinicSettingsTest` cấu hình sai bị từ chối và chỉ rõ từng ô |
-| QT-A4 | `StartupIT` nhật ký không sửa, không xóa được |
+| QT-A3 | `ReportIT` doanh thu khớp ca thu ngân và phiếu thu, tính theo lúc thu<br>`ReportIT` lượt khám, tỷ lệ hủy và vắng; bác sĩ chỉ thấy số của mình<br>`ReportRulesTest` tuần bắt đầu thứ hai, tháng bắt đầu ngày 1, kỳ trống vẫn có mặt |
+| QT-A4 | `ReportIT` chủ phòng khám tra nhật ký theo người, việc, đối tượng<br>`StartupIT` nhật ký không sửa, không xóa được |
 | TD-01 | `PatientIT` lễ tân tìm theo số điện thoại, mã hồ sơ hoặc tên không dấu, không thấy tên chất dị ứng<br>`ReceptionIT` tra bằng QR, mã hẹn hoặc số điện thoại; tiếp đón cấp số một lần |
 | TD-02 | `ReceptionIT` vãng lai lấy khung trống gần nhất, kể cả khung đang chạy; hết khung thì chèn tối đa 4 |
 | TD-03 | `BookingIT` đặt hộ khách không có email thì vào danh sách cần gọi; khách báo hủy thì hủy lịch |
@@ -85,4 +88,4 @@ Tên kiểm thử mang mã quy tắc nên tìm được bằng `grep -r "QT-22" 
 | TP-04 | `BillingIT` mỗi người một ca; lệch phải giải trình; còn phiếu chưa thu phải bàn giao; ca đóng rồi không thu được |
 | TP-05 | `BillingIT` giảm giá phải duyệt; giảm hết thì phiếu thành Đã thu<br>`BillingIT` hoàn tiền phải duyệt, chỉ ghi sổ khi chi trong ca đang mở, không vượt số đã thu |
 
-Chưa có kiểm thử máy chủ mang mã riêng (3): DG-01, QT-21, QT-A3.
+Chưa có kiểm thử máy chủ mang mã riêng (0): không còn.
