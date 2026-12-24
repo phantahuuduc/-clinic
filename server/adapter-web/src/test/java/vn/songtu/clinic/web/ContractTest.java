@@ -85,7 +85,7 @@ class ContractTest {
         "Specialty.description",
         "Staff.phone", "Staff.doctor",
         "StaffDoctor.doctorId", "StaffDoctor.title", "StaffDoctor.bio",
-        "Ticket.queue",
+        "Ticket.queue", "Ticket.qr",
         "Visits.from", "Visits.name");
 
     private final Map<String, Class<?>> named = new TreeMap<>();
