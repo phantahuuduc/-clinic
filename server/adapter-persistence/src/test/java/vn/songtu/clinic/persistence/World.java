@@ -14,6 +14,9 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.Supplier;
 import org.junit.jupiter.api.Assertions;
+import vn.songtu.clinic.application.catalog.CatalogService;
+import vn.songtu.clinic.application.catalog.in.CatalogUseCases.SaveStaff;
+import vn.songtu.clinic.application.catalog.in.CatalogViews.*;
 import vn.songtu.clinic.application.identity.AccountService;
 import vn.songtu.clinic.application.identity.OneTimeCodes;
 import vn.songtu.clinic.application.identity.User;
@@ -24,9 +27,12 @@ import vn.songtu.clinic.application.notification.MailDispatcher;
 import vn.songtu.clinic.application.notification.out.MailSender;
 import vn.songtu.clinic.application.patient.PatientService;
 import vn.songtu.clinic.application.patient.out.FieldCipher;
+import vn.songtu.clinic.application.schedule.ScheduleService;
+import vn.songtu.clinic.application.schedule.in.ScheduleUseCases.CreateShifts;
 import vn.songtu.clinic.application.shared.Actor;
 import vn.songtu.clinic.application.shared.Role;
 import vn.songtu.clinic.domain.patient.Gender;
+import vn.songtu.clinic.domain.schedule.ShiftPlan;
 import vn.songtu.clinic.domain.shared.BusinessException;
 import vn.songtu.clinic.domain.shared.Ids;
 import vn.songtu.clinic.domain.shared.VnTime;
@@ -82,6 +88,8 @@ final class World {
         }
     }
 
+    { TestDb.empty(); }
+
     final Db db = TestDb.DB;
     final TestClock clock = new TestClock();
     final Mailbox mailbox = new Mailbox();
@@ -96,7 +104,44 @@ final class World {
     final List<String> undeliverable = new ArrayList<>();
     final MailDispatcher mails = new MailDispatcher(outbox, mailbox, (type, ref) -> undeliverable.add(type + ":" + ref), TestDb.TX, clock);
 
-    World() { TestDb.empty(); }
+    final JdbcCatalog catalogStore = new JdbcCatalog(db);
+    final JdbcShifts shiftStore = new JdbcShifts(db);
+    final CatalogService catalog = new CatalogService(catalogStore, userStore, accounts, shiftStore, shared, shared, TestDb.TX, clock);
+    int pendingInShift;
+    final ScheduleService schedule = new ScheduleService(shiftStore, (shift, from) -> pendingInShift, catalogStore, shared, shared, TestDb.TX, clock);
+
+    // Danh mục nhỏ: hai chuyên khoa, hai phòng, ba dịch vụ.
+    final Actor admin = user(Role.ADMIN, "Chủ phòng khám");
+    final Actor desk = user(Role.RECEPTIONIST, "Lê Thảo");
+    final String noi = catalog.saveSpecialty(admin, null, new Specialty(null, "Nội tổng quát", null, false)).id();
+    final String nhi = catalog.saveSpecialty(admin, null, new Specialty(null, "Nhi", null, false)).id();
+    final String p1 = catalog.saveRoom(admin, null, new Room(null, "P1", "Phòng khám 1", RoomKind.EXAM, false)).id();
+    final String p2 = catalog.saveRoom(admin, null, new Room(null, "P2", "Phòng khám 2", RoomKind.EXAM, false)).id();
+    final String sieuAm = service("Siêu âm bụng", null, ServiceKind.ADDON, 220_000, 15);
+    final String khamNoi = service("Khám nội", noi, ServiceKind.EXAM, 200_000, 30);
+    final String goi = service("Gói tổng quát", noi, ServiceKind.PACKAGE, 900_000, 60, sieuAm);
+
+    String service(String name, String specialty, ServiceKind kind, long price, int minutes, String... items) {
+        return catalog.saveService(admin, null, new Service(null, specialty, null, name, null, kind, price, minutes, false, List.of(items))).id();
+    }
+
+    record Doctor(String id, Actor actor) { }
+
+    Doctor doctor(String name, ServicePrice... services) {
+        List<ServicePrice> offered = services.length > 0 ? List.of(services) : List.of(new ServicePrice(khamNoi, null), new ServicePrice(goi, null));
+        String license = Ids.next();
+        var staff = catalog.createStaff(admin, new SaveStaff(name, license.toLowerCase() + "@songtu.test", null, Role.DOCTOR,
+            new StaffDoctor(null, noi, "BS.CKI", license, null, 2012, offered)));
+        userStore.setPassword(staff.id(), "h:matkhau1");
+        return new Doctor(staff.doctor().doctorId(), new Actor(staff.id(), Role.DOCTOR, "10.0.0.2"));
+    }
+
+    /** Công bố một ca, khung 30 phút. */
+    String shift(Doctor d, String room, LocalDate day, String from, String to) {
+        return schedule.create(admin, new CreateShifts(new ShiftPlan(d.id(), room, day, null, null, LocalTime.parse(from), LocalTime.parse(to), 30, null), true, false)).getFirst();
+    }
+
+    static Instant at(LocalDate day, String time) { return VnTime.at(day, LocalTime.parse(time)); }
 
     Actor user(Role role, String name) {
         String id = Ids.next();
