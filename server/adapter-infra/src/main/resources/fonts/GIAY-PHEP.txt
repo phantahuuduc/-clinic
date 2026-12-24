@@ -1,0 +1,2 @@
+Noto Sans © The Noto Project Authors (https://github.com/notofonts). SIL Open Font License 1.1: https://openfontlicense.org
+Bản trong thư mục này chỉ giữ chữ Latinh và tiếng Việt.

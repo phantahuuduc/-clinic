@@ -12,6 +12,9 @@ public interface VisitListener {
     /** Bỏ về trước khi khám: hủy phiếu thu nháp. */
     default void abandoned(String appointmentId) { }
 
+    /** Chỉ định phát sinh thay đổi: tính lại phiếu thu nháp. */
+    default void ordersChanged(String appointmentId) { }
+
     /** Bác sĩ hoàn tất: chốt phiếu thu. */
     default void completed(String appointmentId) { }
 }

@@ -79,7 +79,7 @@ class BookingIT {
             List<Callable<Void>> jobs = profiles.stream().<Callable<Void>>map(p -> () -> {
                 String result = "OK";
                 try {
-                    w.booking.bookByPhone(w.desk, new Book(p, w.khamNoi, an.id(), at(WED, "09:00"), null, 200_000L), Ids.next());
+                    w.booking.bookByPhone(w.desk, new Book(p, w.khamNoi, an.id(), at(WED, "09:00"), null, 200_000L, null), Ids.next());
                 } catch (BusinessException e) {
                     result = e.code();
                 }
@@ -123,10 +123,10 @@ class BookingIT {
     @DisplayName("QT-03: gói 60 phút giữ 2 khung liền nhau; chỉ còn một khung thì không đặt được")
     void longService() {
         String me = w.selfProfile(ha);
-        w.booking.book(ha, new Book(me, w.goi, an.id(), at(WED, "08:00"), null, 900_000L), Ids.next());
+        w.booking.book(ha, new Book(me, w.goi, an.id(), at(WED, "08:00"), null, 900_000L, null), Ids.next());
         assertEquals(2, held());
         Actor minh = w.patient("Lê Minh", "0905550119");
-        refused("SLOT_TAKEN", () -> w.booking.book(minh, new Book(w.selfProfile(minh), w.goi, an.id(), at(WED, "10:30"), null, 900_000L), Ids.next()));
+        refused("SLOT_TAKEN", () -> w.booking.book(minh, new Book(w.selfProfile(minh), w.goi, an.id(), at(WED, "10:30"), null, 900_000L, null), Ids.next()));
         assertEquals(2, held(), "đặt hỏng không để lại khung bị giữ");
     }
 
@@ -138,7 +138,7 @@ class BookingIT {
         assertNotNull(w.book(ha, an, MONDAY, "10:00"), "đúng 2 giờ trước thì được");
         w.shift(binh, w.p2, WED, "08:00", "11:00");
         w.book(ha, an, WED, "08:00");
-        var clash = refusal(() -> w.booking.book(ha, new Book(w.selfProfile(ha), w.khamNoi, binh.id(), at(WED, "08:00"), null, 250_000L), Ids.next()));
+        var clash = refusal(() -> w.booking.book(ha, new Book(w.selfProfile(ha), w.khamNoi, binh.id(), at(WED, "08:00"), null, 250_000L, null), Ids.next()));
         assertEquals("OVERLAP", clash.code());
         w.book(ha, an, WED, "09:00");
         refused("LIMIT", () -> w.book(ha, an, WED, "10:00"));
@@ -165,7 +165,7 @@ class BookingIT {
         w.shift(binh, w.p2, WED, "08:00", "11:00");
         w.book(ha, an, WED, "08:00");
         Actor minh = w.patient("Lê Minh", "0905550119");
-        var t = w.booking.book(minh, new Book(w.selfProfile(minh), w.khamNoi, null, at(WED, "09:00"), null, 250_000L), Ids.next());
+        var t = w.booking.book(minh, new Book(w.selfProfile(minh), w.khamNoi, null, at(WED, "09:00"), null, 250_000L, null), Ids.next());
         assertEquals("Lê Thị Bình", t.appointment().doctorName());
     }
 
@@ -247,7 +247,7 @@ class BookingIT {
     @Test
     @DisplayName("QT-07: dời một khung khi dịch vụ chiếm hai khung thì dùng lại khung chung")
     void overlappingReschedule() {
-        String id = w.booking.book(ha, new Book(w.selfProfile(ha), w.goi, an.id(), at(WED, "08:00"), null, 900_000L), Ids.next()).appointment().id();
+        String id = w.booking.book(ha, new Book(w.selfProfile(ha), w.goi, an.id(), at(WED, "08:00"), null, 900_000L, null), Ids.next()).appointment().id();
         var t = w.booking.rescheduleMine(ha, id, to(null, WED, "08:30", 900_000));
         assertEquals(at(WED, "09:30"), t.appointment().endAt());
         assertEquals(2, held());
@@ -322,7 +322,7 @@ class BookingIT {
     @DisplayName("TD-03, TD-05, QT-23: đặt hộ khách không có email thì vào danh sách cần gọi; khách báo hủy thì hủy lịch")
     void phoneBookingAndCalls() {
         String p = w.patients.register(w.desk, new DeskPatient(new PatientForm("Trịnh Văn Sáu", MONDAY.minusYears(70), Gender.MALE, "0905550777", null, null, null), true, false, false)).id();
-        var a = w.booking.bookByPhone(w.desk, new Book(p, w.khamNoi, an.id(), at(WED, "08:00"), null, 200_000L), Ids.next());
+        var a = w.booking.bookByPhone(w.desk, new Book(p, w.khamNoi, an.id(), at(WED, "08:00"), null, 200_000L, null), Ids.next());
         assertEquals(CONFIRMED, a.status());
         w.clock.at(WED.minusDays(1), "08:00");
         w.booking.remind();
@@ -341,7 +341,7 @@ class BookingIT {
     void consentGate() {
         String child = w.patients.add(ha, new vn.songtu.clinic.application.patient.in.PatientUseCases.AddProfile(
             new PatientForm("Bé Na", MONDAY.minusYears(3), Gender.FEMALE, null, null, null, "Hà"), vn.songtu.clinic.domain.patient.Relation.CHILD, true, false, false)).id();
-        Book forChild = new Book(child, w.khamNoi, an.id(), at(WED, "08:00"), null, 200_000L);
+        Book forChild = new Book(child, w.khamNoi, an.id(), at(WED, "08:00"), null, 200_000L, null);
         w.patients.changeConsent(ha, child, false);
         refused("CONSENT_WITHDRAWN", () -> w.booking.book(ha, forChild, Ids.next()));
         w.patients.changeConsent(ha, child, true);

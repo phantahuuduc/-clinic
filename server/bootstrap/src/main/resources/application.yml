@@ -49,6 +49,7 @@ clinic:
   jwt-secret: ${JWT_SECRET}
   field-key: ${FIELD_KEY}
   bcrypt-cost: 12
+  files-dir: ${FILES_DIR:./data/files}
   jobs: ${JOBS_ENABLED:true}
   admin:
     email: ${ADMIN_EMAIL:}

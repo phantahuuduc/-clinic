@@ -1,11 +1,15 @@
 package vn.songtu.clinic.bootstrap;
 
+import java.nio.file.Path;
 import java.time.Clock;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.mail.javamail.JavaMailSender;
+import vn.songtu.clinic.application.clinical.out.FileStore;
+import vn.songtu.clinic.application.clinical.out.LinkSigner;
+import vn.songtu.clinic.application.clinical.out.PrescriptionPrinter;
 import vn.songtu.clinic.application.identity.out.AccessTokens;
 import vn.songtu.clinic.application.identity.out.PasswordHasher;
 import vn.songtu.clinic.application.notification.out.MailSender;
@@ -13,9 +17,12 @@ import vn.songtu.clinic.application.patient.out.FieldCipher;
 import vn.songtu.clinic.application.shared.out.RateLimiter;
 import vn.songtu.clinic.infra.AesFieldCipher;
 import vn.songtu.clinic.infra.BcryptPasswordHasher;
+import vn.songtu.clinic.infra.DiskFileStore;
+import vn.songtu.clinic.infra.HmacLinkSigner;
 import vn.songtu.clinic.infra.JwtAccessTokens;
 import vn.songtu.clinic.infra.LogMailSender;
 import vn.songtu.clinic.infra.MemoryRateLimiter;
+import vn.songtu.clinic.infra.PdfPrescriptionPrinter;
 import vn.songtu.clinic.infra.SmtpMailSender;
 
 @Configuration
@@ -33,6 +40,15 @@ class InfraConfig {
 
     @Bean
     PasswordHasher passwordHasher(ClinicProperties p) { return new BcryptPasswordHasher(p.bcryptCost()); }
+
+    @Bean
+    LinkSigner linkSigner(ClinicProperties p) { return new HmacLinkSigner(p.jwtSecret()); }
+
+    @Bean
+    FileStore fileStore(ClinicProperties p) { return new DiskFileStore(Path.of(p.filesDir())); }
+
+    @Bean
+    PrescriptionPrinter prescriptionPrinter() { return new PdfPrescriptionPrinter(); }
 
     @Bean
     RateLimiter rateLimiter(Clock clock) { return new MemoryRateLimiter(clock); }

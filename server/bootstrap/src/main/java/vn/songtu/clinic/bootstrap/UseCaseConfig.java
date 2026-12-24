@@ -6,11 +6,17 @@ import org.springframework.context.annotation.Configuration;
 import vn.songtu.clinic.application.booking.BookingMails;
 import vn.songtu.clinic.application.booking.BookingService;
 import vn.songtu.clinic.application.booking.out.AppointmentStore;
+import vn.songtu.clinic.application.booking.out.FollowUpLinks;
 import vn.songtu.clinic.application.booking.out.IdempotencyStore;
 import vn.songtu.clinic.application.catalog.CatalogService;
 import vn.songtu.clinic.application.catalog.in.CatalogUseCases;
 import vn.songtu.clinic.application.catalog.out.CatalogStore;
 import vn.songtu.clinic.application.clinic.out.SettingsStore;
+import vn.songtu.clinic.application.clinical.ClinicalService;
+import vn.songtu.clinic.application.clinical.out.EncounterStore;
+import vn.songtu.clinic.application.clinical.out.FileStore;
+import vn.songtu.clinic.application.clinical.out.LinkSigner;
+import vn.songtu.clinic.application.clinical.out.PrescriptionPrinter;
 import vn.songtu.clinic.application.identity.AccountService;
 import vn.songtu.clinic.application.identity.OneTimeCodes;
 import vn.songtu.clinic.application.identity.out.AccessTokens;
@@ -75,16 +81,24 @@ class UseCaseConfig {
 
     @Bean
     BookingService bookingService(AppointmentStore store, IdempotencyStore keys, PatientStore patients, CatalogStore catalog, ShiftStore shifts,
-                                  SettingsStore settings, BookingMails mails, ReceptionService reception, RateLimiter limiter, AuditTrail audit,
+                                  SettingsStore settings, BookingMails mails, ReceptionService reception, FollowUpLinks followUps, RateLimiter limiter, AuditTrail audit,
                                   UnitOfWork tx, Clock clock) {
-        return new BookingService(store, keys, patients, catalog, shifts, settings, mails, reception::position, limiter, audit, tx, clock);
+        return new BookingService(store, keys, patients, catalog, shifts, settings, mails, reception::position, followUps, limiter, audit, tx, clock);
     }
 
     @Bean
     ReceptionService receptionService(TicketStore tickets, AppointmentStore appointments, IdempotencyStore keys, PatientStore patients, PatientService patientService,
-                                      CatalogStore catalog, ShiftStore shifts, SettingsStore settings, AuditTrail audit, UnitOfWork tx, Clock clock) {
+                                      CatalogStore catalog, ShiftStore shifts, SettingsStore settings, ClinicalService clinical, AuditTrail audit, UnitOfWork tx, Clock clock) {
         return new ReceptionService(tickets, appointments, keys, patients, patientService, catalog, shifts, settings, (patient, except) -> 0,
-            new VisitListener() { }, audit, tx, clock);
+            clinical, audit, tx, clock);
+    }
+
+    @Bean
+    ClinicalService clinicalService(EncounterStore store, AppointmentStore appointments, TicketStore tickets, PatientStore patients, PatientService patientService,
+                                    CatalogStore catalog, UserStore users, SettingsStore settings, FileStore files, LinkSigner signer, PrescriptionPrinter printer,
+                                    FieldCipher cipher, Outbox outbox, FollowUpLinks followUps, Counters counters, AuditTrail audit, UnitOfWork tx, Clock clock, ClinicProperties p) {
+        return new ClinicalService(store, appointments, tickets, patients, patientService, catalog, users, settings, files, signer, printer, cipher, outbox, followUps,
+            new VisitListener() { }, counters, audit, tx, clock, p.webUrl());
     }
 
     @Bean

@@ -13,9 +13,15 @@ Tên kiểm thử mang mã quy tắc nên tìm được bằng `grep -r "QT-22" 
 | DM-03 | `ScheduleIT` tìm bác sĩ không dấu, theo giá riêng, theo ngày còn trống |
 | HS-01 | `PatientIT` thêm con; trẻ từ 7 tuổi phải được hỏi ý kiến |
 | HS-02 | `PatientIT` phân biệt chưa khai thác, không dị ứng và có dị ứng |
+| HS-03 | `ClinicalIT` khám, kê đơn, hoàn tất; mọi thứ khóa cùng lúc và bệnh nhân xem được |
 | HS-04 | `PatientIT` hồ sơ tạo tại quầy chỉ nối vào tài khoản bằng mã do khách tạo |
 | KB-01 | `ReceptionIT` gọi đủ 3 lần mới bỏ qua được; quay lại đứng sau người kế tiếp<br>`ReceptionIT` không gọi người mới khi đang khám dở, trừ khi khách kia đang chờ kết quả<br>`ReceptionIT` hai màn hình cùng bấm gọi thì chỉ một khách được gọi |
-| KB-03 | `ReceptionIT` không gọi người mới khi đang khám dở, trừ khi khách kia đang chờ kết quả |
+| KB-02 | `ClinicalIT` khám, kê đơn, hoàn tất; mọi thứ khóa cùng lúc và bệnh nhân xem được<br>`ClinicalIT` hai tab cùng sửa, tab sau nhận STALE kèm phiên bản mới<br>`ClinicalRulesTest` sinh hiệu vô lý bị từ chối |
+| KB-03 | `ClinicalIT` chỉ định phát sinh chốt giá, chỉ nhận dịch vụ cận lâm sàng, báo cho phiếu thu<br>`ReceptionIT` không gọi người mới khi đang khám dở, trừ khi khách kia đang chờ kết quả |
+| KB-04 | `ClinicalIT` trùng dị ứng thì chặn; có lý do thì kê được và vào nhật ký; khai thêm dị ứng sau khi lưu nháp vẫn bị chặn lúc hoàn tất<br>`ClinicalRulesTest` số lượng tự tính làm tròn lên, bác sĩ sửa được<br>`ClinicalRulesTest` thuốc dùng khi cần không có liều theo buổi nhưng phải ghi cách dùng và số lượng |
+| KB-05 | `DocumentsTest` đơn thuốc in khổ A5 dọc, một trang, nhúng phông<br>`ClinicalIT` trẻ dưới 72 tháng có đơn thì phải có cân nặng và người đưa khám |
+| KB-06 | `ClinicalIT` khám, kê đơn, hoàn tất; mọi thứ khóa cùng lúc và bệnh nhân xem được<br>`ClinicalIT` chưa có chẩn đoán hoặc còn chỉ định treo thì không hoàn tất được |
+| KB-07 | `ClinicalIT` đề nghị tái khám nhắc trước 3 ngày một lần, đặt rồi hủy thì mở lại, quá 14 ngày thì hết hạn |
 | LH-01 | `BookingIT` đặt lịch được xác nhận ngay, giữ khung, gửi thư không có thông tin bệnh<br>`BookingIT` khung bị lấy thì gợi ý giờ gần nhất<br>`BookingIT` bấm hai lần hoặc mạng gửi lại thì chỉ có một lịch, kể cả khi hai lượt chạy song song<br>`BookingIT` bác sĩ nào cũng được thì chọn người ít lịch nhất |
 | LH-02 | `BookingIT` 100 yêu cầu cùng một khung, đúng 1 thành công, 99 nhận SLOT_TAKEN |
 | LH-03 | `BookingIT` tắt tự xác nhận thì chờ duyệt; duyệt, từ chối, quá hạn tự hủy và mở khung<br>`BookingIT` lễ tân tìm lịch theo ngày, trạng thái, mã, điện thoại, tên không dấu |
@@ -38,6 +44,13 @@ Tên kiểm thử mang mã quy tắc nên tìm được bằng `grep -r "QT-22" 
 | QT-12 | `ReceptionIT` gọi đủ 3 lần mới bỏ qua được; quay lại đứng sau người kế tiếp<br>`ReceptionIT` khách bỏ về; phiếu bỏ qua tự đóng sau ca 30 phút; phiếu sót qua đêm vào danh sách cần gọi<br>`QueueRulesTest` khách quay lại đứng ngay sau người kế tiếp, kể cả khi người kế tiếp là ưu tiên |
 | QT-12b | `ReceptionIT` khách bỏ về; phiếu bỏ qua tự đóng sau ca 30 phút; phiếu sót qua đêm vào danh sách cần gọi |
 | QT-13 | `ReceptionIT` ưu tiên lên đầu hàng, phải khớp tuổi, có nhật ký<br>`QueueRulesTest` ưu tiên theo tuổi phải khớp ngày sinh |
+| QT-14 | `ClinicalIT` phiếu đã khóa chỉ thêm bổ sung có lý do; đơn sai thì thay bằng đơn mới và báo bệnh nhân |
+| QT-15 | `ClinicalIT` phiếu đã khóa chỉ thêm bổ sung có lý do; đơn sai thì thay bằng đơn mới và báo bệnh nhân<br>`ClinicalRulesTest` tối đa 30 ngày; đến 90 ngày phải xác nhận kê dài ngày |
+| QT-15b | `ClinicalIT` trùng dị ứng thì chặn; có lý do thì kê được và vào nhật ký; khai thêm dị ứng sau khi lưu nháp vẫn bị chặn lúc hoàn tất<br>`ClinicalRulesTest` trùng dị ứng trong thuốc phối hợp, khác dấu, hoặc khai theo tên biệt dược |
+| QT-15c | `DocumentsTest` tệp lưu ngoài web, khóa lạ không thoát khỏi thư mục<br>`ClinicalIT` chỉ nhận PDF, JPG, PNG theo nội dung, tối đa 10 tệp; sau khi khóa phải ghi lý do<br>`ClinicalRulesTest` nhận dạng tệp theo nội dung |
+| QT-16 | `ClinicalIT` chỉ định phát sinh chốt giá, chỉ nhận dịch vụ cận lâm sàng, báo cho phiếu thu |
+| QT-16b | `ClinicalIT` gói khám tự tạo chỉ định 0đ cho dịch vụ bên trong |
+| QT-20 | `ClinicalIT` đề nghị tái khám nhắc trước 3 ngày một lần, đặt rồi hủy thì mở lại, quá 14 ngày thì hết hạn |
 | QT-22 | `AccountIT` sai 5 lần thì khóa 15 phút, mật khẩu đúng cũng không vào được, rồi tự mở<br>`AccountIT` quên mật khẩu trả lời như nhau, liên kết dùng một lần trong 15 phút, đăng xuất mọi nơi<br>`LoginGuardTest` lần sai thứ 5 thì khóa đúng 15 phút rồi tự mở<br>`LoginGuardTest` sai rải rác quá 15 phút thì đếm lại từ đầu<br>`LoginGuardTest` hết khóa mà sai tiếp thì chỉ tính là lần đầu |
 | QT-23 | `AccountIT` thư hỏng được thử lại sau 1, 5, 15 phút rồi mới bỏ<br>`BookingIT` nhắc 24 giờ đúng một lần, tính lại khi đổi giờ, lịch đặt sát ngày thì không nhắc<br>`BookingIT` đặt hộ khách không có email thì vào danh sách cần gọi; khách báo hủy thì hủy lịch |
 | QT-24 | `ScheduleIT` thêm ngày nghỉ vào ngày đã có ca thì các ca đó chuyển sang xử lý<br>`SharedTest` 23:59 giờ Việt Nam vẫn thuộc ngày hôm đó |
@@ -61,4 +74,4 @@ Tên kiểm thử mang mã quy tắc nên tìm được bằng `grep -r "QT-22" 
 | TK-04 | `BookingIT` lịch của người khác trả về như không tồn tại<br>`PatientIT` hồ sơ của người khác trả về như không tồn tại; sai vai trò bị từ chối<br>`AccountHttpIT` chưa đăng nhập 401, sai vai trò 403, lỗi có mã ổn định<br>`PermissionMatrixIT` mỗi vai trò chỉ vào được khu của mình trên mọi đường dẫn |
 | TK-05 | `AccountIT` chủ phòng khám đầu tiên chỉ được tạo một lần |
 
-Chưa có kiểm thử máy chủ mang mã riêng (27): DG-01, HS-03, KB-02, KB-04, KB-05, KB-06, KB-07, QT-14, QT-15, QT-15b, QT-15c, QT-16, QT-16b, QT-17, QT-17b, QT-18, QT-19, QT-19b, QT-19c, QT-20, QT-21, QT-A3, TP-01, TP-02, TP-03, TP-04, TP-05.
+Chưa có kiểm thử máy chủ mang mã riêng (14): DG-01, QT-17, QT-17b, QT-18, QT-19, QT-19b, QT-19c, QT-21, QT-A3, TP-01, TP-02, TP-03, TP-04, TP-05.
