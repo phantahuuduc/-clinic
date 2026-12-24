@@ -3,6 +3,9 @@ package vn.songtu.clinic.bootstrap;
 import java.time.Clock;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import vn.songtu.clinic.application.billing.BillingService;
+import vn.songtu.clinic.application.billing.out.InvoiceStore;
+import vn.songtu.clinic.application.billing.out.ReceiptPrinter;
 import vn.songtu.clinic.application.booking.BookingMails;
 import vn.songtu.clinic.application.booking.BookingService;
 import vn.songtu.clinic.application.booking.out.AppointmentStore;
@@ -88,17 +91,24 @@ class UseCaseConfig {
 
     @Bean
     ReceptionService receptionService(TicketStore tickets, AppointmentStore appointments, IdempotencyStore keys, PatientStore patients, PatientService patientService,
-                                      CatalogStore catalog, ShiftStore shifts, SettingsStore settings, ClinicalService clinical, AuditTrail audit, UnitOfWork tx, Clock clock) {
-        return new ReceptionService(tickets, appointments, keys, patients, patientService, catalog, shifts, settings, (patient, except) -> 0,
-            clinical, audit, tx, clock);
+                                      CatalogStore catalog, ShiftStore shifts, SettingsStore settings, ClinicalService clinical, BillingService billing, AuditTrail audit, UnitOfWork tx, Clock clock) {
+        return new ReceptionService(tickets, appointments, keys, patients, patientService, catalog, shifts, settings, billing,
+            VisitListener.all(clinical, billing), audit, tx, clock);
+    }
+
+    @Bean
+    BillingService billingService(InvoiceStore store, AppointmentStore appointments, EncounterStore encounters, IdempotencyStore keys, SettingsStore settings,
+                                  ReceiptPrinter printer, Counters counters, AuditTrail audit, UnitOfWork tx, Clock clock) {
+        return new BillingService(store, appointments, encounters, keys, settings, printer, counters, audit, tx, clock);
     }
 
     @Bean
     ClinicalService clinicalService(EncounterStore store, AppointmentStore appointments, TicketStore tickets, PatientStore patients, PatientService patientService,
                                     CatalogStore catalog, UserStore users, SettingsStore settings, FileStore files, LinkSigner signer, PrescriptionPrinter printer,
-                                    FieldCipher cipher, Outbox outbox, FollowUpLinks followUps, Counters counters, AuditTrail audit, UnitOfWork tx, Clock clock, ClinicProperties p) {
+                                    FieldCipher cipher, Outbox outbox, FollowUpLinks followUps, BillingService billing, Counters counters, AuditTrail audit, UnitOfWork tx, Clock clock,
+                                    ClinicProperties p) {
         return new ClinicalService(store, appointments, tickets, patients, patientService, catalog, users, settings, files, signer, printer, cipher, outbox, followUps,
-            new VisitListener() { }, counters, audit, tx, clock, p.webUrl());
+            billing, counters, audit, tx, clock, p.webUrl());
     }
 
     @Bean

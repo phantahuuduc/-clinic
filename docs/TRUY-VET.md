@@ -48,8 +48,14 @@ Tên kiểm thử mang mã quy tắc nên tìm được bằng `grep -r "QT-22" 
 | QT-15 | `ClinicalIT` phiếu đã khóa chỉ thêm bổ sung có lý do; đơn sai thì thay bằng đơn mới và báo bệnh nhân<br>`ClinicalRulesTest` tối đa 30 ngày; đến 90 ngày phải xác nhận kê dài ngày |
 | QT-15b | `ClinicalIT` trùng dị ứng thì chặn; có lý do thì kê được và vào nhật ký; khai thêm dị ứng sau khi lưu nháp vẫn bị chặn lúc hoàn tất<br>`ClinicalRulesTest` trùng dị ứng trong thuốc phối hợp, khác dấu, hoặc khai theo tên biệt dược |
 | QT-15c | `DocumentsTest` tệp lưu ngoài web, khóa lạ không thoát khỏi thư mục<br>`ClinicalIT` chỉ nhận PDF, JPG, PNG theo nội dung, tối đa 10 tệp; sau khi khóa phải ghi lý do<br>`ClinicalRulesTest` nhận dạng tệp theo nội dung |
-| QT-16 | `ClinicalIT` chỉ định phát sinh chốt giá, chỉ nhận dịch vụ cận lâm sàng, báo cho phiếu thu |
+| QT-16 | `BillingIT` nháp khi tiếp đón, đổi theo chỉ định, chỉ tính phần đã thực hiện khi chốt<br>`BillingIT` dịch vụ trong gói hiện 0đ kèm chữ “trong gói”<br>`ClinicalIT` chỉ định phát sinh chốt giá, chỉ nhận dịch vụ cận lâm sàng, báo cho phiếu thu |
 | QT-16b | `ClinicalIT` gói khám tự tạo chỉ định 0đ cho dịch vụ bên trong |
+| QT-17 | `BillingIT` thu kết hợp tiền mặt và chuyển khoản, đủ thì mới Đã thu<br>`BillingIT` mã giao dịch dùng lại bị chặn và không để lại khoản thu dở dang<br>`BillingIT` 8 lần bấm thu cùng lúc không thu quá số phải trả; cùng khóa chống lặp chỉ thu một lần<br>`BillingRulesTest` trạng thái theo số đã thu; tổng bằng 0 là đã thu |
+| QT-17b | `BillingIT` dịch vụ 0đ chốt là Đã thu, không cần giao dịch<br>`BillingRulesTest` trạng thái theo số đã thu; tổng bằng 0 là đã thu |
+| QT-18 | `BillingIT` mỗi người một ca; lệch phải giải trình; còn phiếu chưa thu phải bàn giao; ca đóng rồi không thu được |
+| QT-19 | `BillingIT` giảm giá phải duyệt; giảm hết thì phiếu thành Đã thu<br>`BillingIT` hoàn tiền phải duyệt, chỉ ghi sổ khi chi trong ca đang mở, không vượt số đã thu |
+| QT-19b | `BillingIT` còn nợ hiện khi khách quay lại, đơn thuốc vẫn in được<br>`BillingRulesTest` trạng thái theo số đã thu; tổng bằng 0 là đã thu |
+| QT-19c | `BillingIT` giảm giá phải duyệt; giảm hết thì phiếu thành Đã thu<br>`BillingIT` hoàn tiền phải duyệt, chỉ ghi sổ khi chi trong ca đang mở, không vượt số đã thu |
 | QT-20 | `ClinicalIT` đề nghị tái khám nhắc trước 3 ngày một lần, đặt rồi hủy thì mở lại, quá 14 ngày thì hết hạn |
 | QT-22 | `AccountIT` sai 5 lần thì khóa 15 phút, mật khẩu đúng cũng không vào được, rồi tự mở<br>`AccountIT` quên mật khẩu trả lời như nhau, liên kết dùng một lần trong 15 phút, đăng xuất mọi nơi<br>`LoginGuardTest` lần sai thứ 5 thì khóa đúng 15 phút rồi tự mở<br>`LoginGuardTest` sai rải rác quá 15 phút thì đếm lại từ đầu<br>`LoginGuardTest` hết khóa mà sai tiếp thì chỉ tính là lần đầu |
 | QT-23 | `AccountIT` thư hỏng được thử lại sau 1, 5, 15 phút rồi mới bỏ<br>`BookingIT` nhắc 24 giờ đúng một lần, tính lại khi đổi giờ, lịch đặt sát ngày thì không nhắc<br>`BookingIT` đặt hộ khách không có email thì vào danh sách cần gọi; khách báo hủy thì hủy lịch |
@@ -71,7 +77,12 @@ Tên kiểm thử mang mã quy tắc nên tìm được bằng `grep -r "QT-22" 
 | TK-01 | `AccountIT` đăng ký, xác minh OTP thì có tài khoản, hồ sơ “Bản thân” và bằng chứng đồng ý<br>`AccountIT` OTP hết hạn sau 10 phút, sai 5 lần thì mã đúng cũng hỏng<br>`AccountIT` email và số điện thoại không trùng; người chưa xác minh không giữ chỗ |
 | TK-02 | `AccountIT` đăng xuất và hết hạn làm mất hiệu lực phiên |
 | TK-03 | `AccountIT` đổi mật khẩu cần đúng mật khẩu cũ và khác mật khẩu cũ |
-| TK-04 | `BookingIT` lịch của người khác trả về như không tồn tại<br>`PatientIT` hồ sơ của người khác trả về như không tồn tại; sai vai trò bị từ chối<br>`AccountHttpIT` chưa đăng nhập 401, sai vai trò 403, lỗi có mã ổn định<br>`PermissionMatrixIT` mỗi vai trò chỉ vào được khu của mình trên mọi đường dẫn |
+| TK-04 | `BillingIT` bệnh nhân chỉ xem phiếu thu của mình; bác sĩ không vào được phần thu phí<br>`BookingIT` lịch của người khác trả về như không tồn tại<br>`PatientIT` hồ sơ của người khác trả về như không tồn tại; sai vai trò bị từ chối<br>`AccountHttpIT` chưa đăng nhập 401, sai vai trò 403, lỗi có mã ổn định<br>`PermissionMatrixIT` mỗi vai trò chỉ vào được khu của mình trên mọi đường dẫn |
 | TK-05 | `AccountIT` chủ phòng khám đầu tiên chỉ được tạo một lần |
+| TP-01 | `BillingIT` nháp khi tiếp đón, đổi theo chỉ định, chỉ tính phần đã thực hiện khi chốt |
+| TP-02 | `BillingIT` thu kết hợp tiền mặt và chuyển khoản, đủ thì mới Đã thu<br>`BillingRulesTest` mã kiểm tra CRC đúng chuẩn CCITT-FALSE<br>`BillingRulesTest` chuỗi VietQR chứa đúng ngân hàng, tài khoản, số tiền, mã phiếu |
+| TP-03 | `DocumentsTest` biên lai ghi rõ bản sao và không thay hóa đơn điện tử<br>`BillingIT` biên lai đánh số tăng dần theo năm, in lại ghi Bản sao |
+| TP-04 | `BillingIT` mỗi người một ca; lệch phải giải trình; còn phiếu chưa thu phải bàn giao; ca đóng rồi không thu được |
+| TP-05 | `BillingIT` giảm giá phải duyệt; giảm hết thì phiếu thành Đã thu<br>`BillingIT` hoàn tiền phải duyệt, chỉ ghi sổ khi chi trong ca đang mở, không vượt số đã thu |
 
-Chưa có kiểm thử máy chủ mang mã riêng (14): DG-01, QT-17, QT-17b, QT-18, QT-19, QT-19b, QT-19c, QT-21, QT-A3, TP-01, TP-02, TP-03, TP-04, TP-05.
+Chưa có kiểm thử máy chủ mang mã riêng (3): DG-01, QT-21, QT-A3.

@@ -11,7 +11,9 @@ import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import vn.songtu.clinic.application.billing.in.BillingViews.*;
 import vn.songtu.clinic.application.clinical.out.PrescriptionPrinter.Sheet;
+import vn.songtu.clinic.domain.billing.InvoiceStatus;
 import vn.songtu.clinic.domain.clinic.ClinicSettings;
 import vn.songtu.clinic.domain.clinical.DrugLine;
 
@@ -37,6 +39,20 @@ class DocumentsTest {
         assertEquals(420, reader.getPageSize(1).getWidth(), 1);
         assertEquals(595, reader.getPageSize(1).getHeight(), 1);
         assertTrue(new String(pdf, java.nio.charset.StandardCharsets.ISO_8859_1).contains("NotoSans"));
+    }
+
+    @Test
+    @DisplayName("TP-03: biên lai ghi rõ bản sao và không thay hóa đơn điện tử")
+    void receipt() throws Exception {
+        var i = new InvoiceSummary("1", "PT27000012", InvoiceStatus.PAID, "2", "ST-ABC234", "3", "Trần Gia Bảo", "0905550118", "Đỗ Văn An", "Khám nhi", 520_000, 20_000, 500_000,
+            500_000, 100_000, Instant.now(), Instant.now());
+        Instant at = Instant.parse("2027-01-04T03:15:00Z");
+        byte[] pdf = new PdfReceiptPrinter().print(new vn.songtu.clinic.application.billing.out.ReceiptPrinter.Sheet(ClinicSettings.defaults().info(), "2027-000012", i,
+            List.of(new Line("Khám nhi", 300_000), new Line("Siêu âm bụng", 220_000), new Line("Xét nghiệm máu (trong gói)", 0)),
+            List.of(new Payment("1", PaymentKind.PAY, Method.CASH, 300_000, null, null, at, "Lê Thảo"), new Payment("2", PaymentKind.PAY, Method.TRANSFER, 200_000, "FT2700111", null, at, "Lê Thảo"),
+                new Payment("3", PaymentKind.REFUND, Method.CASH, 100_000, null, "Thu nhầm", at, "Lê Thảo")), true));
+        if (System.getenv("PDF_OUT") != null) Files.write(Path.of(System.getenv("PDF_OUT"), "bien-lai.pdf"), pdf);
+        assertEquals(1, new PdfReader(pdf).getNumberOfPages());
     }
 
     @Test

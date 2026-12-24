@@ -3,6 +3,18 @@ package vn.songtu.clinic.application.visit;
 /** Các mốc của một lượt khám, để phiếu khám và phiếu thu đi cùng hàng đợi. Luôn được gọi trong giao dịch gây ra mốc đó. */
 public interface VisitListener {
 
+    /** Gọi lần lượt theo thứ tự: phiếu khám phải có chỉ định trước rồi phiếu thu mới tính tiền. */
+    static VisitListener all(VisitListener... each) {
+        return new VisitListener() {
+            @Override public void checkedIn(String id) { for (VisitListener v : each) v.checkedIn(id); }
+            @Override public void started(String id) { for (VisitListener v : each) v.started(id); }
+            @Override public void abandoned(String id) { for (VisitListener v : each) v.abandoned(id); }
+            @Override public void ordersChanged(String id) { for (VisitListener v : each) v.ordersChanged(id); }
+            @Override public void completed(String id) { for (VisitListener v : each) v.completed(id); }
+        };
+    }
+
+
     /** Đã tiếp đón: tạo phiếu thu nháp (QT-16). */
     default void checkedIn(String appointmentId) { }
 

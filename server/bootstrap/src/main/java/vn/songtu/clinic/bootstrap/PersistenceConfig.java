@@ -5,6 +5,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.PlatformTransactionManager;
+import vn.songtu.clinic.application.billing.out.InvoiceStore;
 import vn.songtu.clinic.application.catalog.out.CatalogStore;
 import vn.songtu.clinic.application.identity.out.CodeStore;
 import vn.songtu.clinic.application.identity.out.RefreshTokenStore;
@@ -19,6 +20,7 @@ import vn.songtu.clinic.persistence.JdbcAppointments;
 import vn.songtu.clinic.persistence.JdbcCatalog;
 import vn.songtu.clinic.persistence.JdbcEncounters;
 import vn.songtu.clinic.persistence.JdbcIdentity;
+import vn.songtu.clinic.persistence.JdbcInvoices;
 import vn.songtu.clinic.persistence.JdbcOutbox;
 import vn.songtu.clinic.persistence.JdbcPatients;
 import vn.songtu.clinic.persistence.JdbcShared;
@@ -67,6 +69,9 @@ class PersistenceConfig {
     /** Phiếu khám và đề nghị tái khám. */
     @Bean
     JdbcEncounters encounters(Db db) { return new JdbcEncounters(db); }
+
+    @Bean
+    InvoiceStore invoices(Db db) { return new JdbcInvoices(db); }
 
     @Bean
     Outbox outbox(Db db) { return new JdbcOutbox(db); }
