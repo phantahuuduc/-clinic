@@ -3,7 +3,7 @@ import re
 import sys
 
 KEEP = re.compile(r"\[ERROR\]|^Caused by:|APPLICATION FAILED|^Description:|^Action:|Parameter \d+ of")
-NOISE = re.compile(r"Re-run Maven|To see the full|For more information|\[Help|help 1|^\[ERROR\]\s*$|surefire-reports|failsafe-reports|dump files")
+NOISE = re.compile(r"Re-run Maven|To see the full|For more information|^\[ERROR\]\s*$|surefire-reports|failsafe-reports|dump files")
 
 lines = [l.rstrip() for l in open(sys.argv[1], encoding="utf-8", errors="replace")]
 picked = list(dict.fromkeys(l for l in lines if KEEP.search(l) and not NOISE.search(l)))
