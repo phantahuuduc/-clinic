@@ -100,7 +100,7 @@ erDiagram
 
 | Bảng | Cột chính | Ràng buộc |
 | --- | --- | --- |
-| appointments | public_id, code, qr_token_hash, patient_id, doctor_id, service_id, shift_id, start_at, end_at, status, source, price_snapshot, reason, confirm_deadline, reschedule_count, is_overbook, cancel_by, cancel_reason, checked_in_at | UNIQUE code; source: ONLINE, HOTLINE, WALK_IN; index (status, confirm_deadline), (patient_id, start_at) |
+| appointments | id, code, qr_token, patient_id, doctor_id, service_id, shift_id, start_at, end_at, status, source, price, reason, confirm_deadline, reschedule_count, overbook, cancel_by, cancel_reason, checked_in_at | UNIQUE code; source: ONLINE, HOTLINE, WALK_IN; index (status, confirm_deadline), (patient_id, start_at) |
 | appointment_logs | appointment_id, from_status, to_status, action, actor_id, note, at | Chỉ thêm |
 | idempotency_keys | user_id, key, request_hash, response, expires_at | UNIQUE (user_id, key); giữ 24 giờ |
 | ticket_counters | room_id, work_date, last_no | PK (room_id, work_date) |
@@ -394,7 +394,7 @@ Giao diện dựa vào `code` để xử lý, dựa vào `message` để hiển 
 | POST | /me/patients/{id}/consent | Rút hoặc cấp lại đồng ý |
 | POST | /me/link-codes; /desk/patients/{id}/link | Nối hồ sơ tạo tại quầy |
 | POST | /desk/tickets/{id}/transfer | Chuyển phòng |
-| POST | /invoices/refunds/{id}/execute | Chi tiền hoàn đã duyệt |
+| POST | /desk/requests/{id}/execute | Chi tiền hoàn đã duyệt |
 
 ### 8.3. Mã lỗi thêm
 
