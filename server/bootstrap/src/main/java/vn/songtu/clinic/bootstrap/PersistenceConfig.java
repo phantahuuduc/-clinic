@@ -1,11 +1,21 @@
 package vn.songtu.clinic.bootstrap;
 
+import java.time.Clock;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.PlatformTransactionManager;
+import vn.songtu.clinic.application.identity.out.CodeStore;
+import vn.songtu.clinic.application.identity.out.RefreshTokenStore;
+import vn.songtu.clinic.application.identity.out.UserStore;
+import vn.songtu.clinic.application.notification.out.Outbox;
+import vn.songtu.clinic.application.patient.out.PatientStore;
 import vn.songtu.clinic.application.shared.out.UnitOfWork;
 import vn.songtu.clinic.persistence.Db;
+import vn.songtu.clinic.persistence.JdbcIdentity;
+import vn.songtu.clinic.persistence.JdbcOutbox;
+import vn.songtu.clinic.persistence.JdbcPatients;
+import vn.songtu.clinic.persistence.JdbcShared;
 import vn.songtu.clinic.persistence.JdbcUnitOfWork;
 
 @Configuration
@@ -16,4 +26,23 @@ class PersistenceConfig {
 
     @Bean
     UnitOfWork unitOfWork(PlatformTransactionManager manager) { return new JdbcUnitOfWork(manager); }
+
+    /** Nhật ký, bộ đếm, cấu hình. */
+    @Bean
+    JdbcShared shared(Db db, Clock clock) { return new JdbcShared(db, clock); }
+
+    @Bean
+    UserStore users(Db db) { return new JdbcIdentity.Users(db); }
+
+    @Bean
+    RefreshTokenStore refreshTokens(Db db) { return new JdbcIdentity.RefreshTokens(db); }
+
+    @Bean
+    CodeStore codes(Db db) { return new JdbcIdentity.Codes(db); }
+
+    @Bean
+    PatientStore patients(Db db) { return new JdbcPatients(db); }
+
+    @Bean
+    Outbox outbox(Db db) { return new JdbcOutbox(db); }
 }

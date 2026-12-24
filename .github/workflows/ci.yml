@@ -37,6 +37,8 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: maven
+      - name: Bảng truy vết khớp với kiểm thử
+        run: python3 .github/scripts/trace.py --check
       - name: Biên dịch, kiểm thử đơn vị và tích hợp
         run: mvn -B -ntp -f server verify 2>&1 | tee "$RUNNER_TEMP/build.log"; exit ${PIPESTATUS[0]}
         shell: bash
