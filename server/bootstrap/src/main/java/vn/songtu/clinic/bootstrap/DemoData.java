@@ -153,9 +153,11 @@ class DemoData implements ApplicationRunner {
         patients.updateMedical(ha.actor(), ha.self(), new MedicalNotes(AllergyStatus.NONE, List.of(), null));
         patients.updateMedical(ha.actor(), lanh, new MedicalNotes(AllergyStatus.HAS, List.of(new Allergy("Amoxicillin", "Nổi mẩn toàn thân")), "Tăng huyết áp"));
 
+        LocalDate checkup = today.minusDays(5);
+        if (checkup.getDayOfWeek() == DayOfWeek.SUNDAY) checkup = checkup.minusDays(1);
         int turn = 1;
         for (LocalDate day = first; day.isBefore(today); day = day.plusDays(1)) {
-            if (day.getDayOfWeek() != DayOfWeek.SUNDAY) turn = workday(day, doctors, people, turn, day.equals(today.minusDays(5)) ? lanh : null);
+            if (day.getDayOfWeek() != DayOfWeek.SUNDAY) turn = workday(day, doctors, people, turn, day.equals(checkup) ? lanh : null);
         }
         now(today, doctors, people, turn, ha, khoi);
     }

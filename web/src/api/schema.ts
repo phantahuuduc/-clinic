@@ -913,7 +913,7 @@ export type Status = 'INVITED' | 'ACTIVE' | 'DISABLED';
 
 export interface Ticket {
   appointment: AppointmentView;
-  qr: string;
+  qr: string | null;
   canReschedule: boolean;
   canCancel: boolean;
   changeBefore: string;

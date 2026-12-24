@@ -9,5 +9,5 @@ export default defineConfig({
   server: { proxy: { '/api': process.env.API_URL ?? 'http://localhost:8080' } },
   preview: { proxy: { '/api': process.env.API_URL ?? 'http://localhost:8080' } },
   build: { target: 'es2022', chunkSizeWarningLimit: 800 },
-  test: { environment: 'jsdom', include: ['src/**/*.test.{ts,tsx}'], restoreMocks: true },
+  test: { environment: 'jsdom', include: ['src/**/*.test.{ts,tsx}'], restoreMocks: true, setupFiles: 'src/test/setup.ts' },
 });
