@@ -5,8 +5,7 @@ Mỗi dòng là một PR vào `main`. PR chỉ được gộp khi CI xanh. Mã t
 | # | Nhánh | Nội dung | Yêu cầu | Trạng thái |
 | --- | --- | --- | --- | --- |
 | 1 | chore/nen-mong | Tài liệu, khung hexagonal, CI | – | Xong |
-| 2 | feat/tai-khoan | Đăng ký OTP, đăng nhập, khóa tạm, khôi phục, phân quyền, nhật ký | TK-01…05, QT-A4 | Chờ |
-| 3 | feat/ho-so | Hồ sơ gia đình, dị ứng, đồng ý dữ liệu | HS-01, 02, 04 | Chờ |
+| 2, 3 | feat/tai-khoan-ho-so | Đăng ký OTP, đăng nhập, khóa tạm, khôi phục, phân quyền; hồ sơ gia đình, dị ứng, đồng ý dữ liệu | TK-01…05, HS-01, 02, 04 | Xong |
 | 4 | feat/danh-muc-ca-truc | Danh mục, nhân sự, cấu hình, ca trực, khung giờ | DM-01…03, CT-01…04, QT-A1, A2 | Chờ |
 | 5 | feat/dat-lich | Đặt, đổi, hủy, duyệt, email, tác vụ nền | LH-01…06 | Chờ |
 | 6 | feat/tiep-don | Tiếp đón, vãng lai, hàng đợi, gọi nhắc, chuyển phòng | LH-07, TD-01…08, KB-01 | Chờ |

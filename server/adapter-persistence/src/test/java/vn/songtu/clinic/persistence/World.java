@@ -1,0 +1,130 @@
+package vn.songtu.clinic.persistence;
+
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.Supplier;
+import org.junit.jupiter.api.Assertions;
+import vn.songtu.clinic.application.identity.AccountService;
+import vn.songtu.clinic.application.identity.OneTimeCodes;
+import vn.songtu.clinic.application.identity.User;
+import vn.songtu.clinic.application.identity.in.AccountUseCases;
+import vn.songtu.clinic.application.identity.out.AccessTokens;
+import vn.songtu.clinic.application.identity.out.PasswordHasher;
+import vn.songtu.clinic.application.notification.MailDispatcher;
+import vn.songtu.clinic.application.notification.out.MailSender;
+import vn.songtu.clinic.application.patient.PatientService;
+import vn.songtu.clinic.application.patient.out.FieldCipher;
+import vn.songtu.clinic.application.shared.Actor;
+import vn.songtu.clinic.application.shared.Role;
+import vn.songtu.clinic.domain.patient.Gender;
+import vn.songtu.clinic.domain.shared.BusinessException;
+import vn.songtu.clinic.domain.shared.Ids;
+import vn.songtu.clinic.domain.shared.VnTime;
+
+/** Cả hệ thống với MySQL thật, còn đồng hồ, thư và mã hóa là bản giả. */
+final class World {
+
+    /** Thứ hai, 04/01/2027, 08:00 giờ Việt Nam. */
+    static final LocalDate MONDAY = LocalDate.of(2027, 1, 4);
+
+    static final class TestClock extends Clock {
+        private volatile Instant now = VnTime.at(MONDAY, LocalTime.of(8, 0));
+        @Override public ZoneId getZone() { return ZoneOffset.UTC; }
+        @Override public Clock withZone(ZoneId zone) { return this; }
+        @Override public Instant instant() { return now; }
+        void at(LocalDate date, String time) { now = VnTime.at(date, LocalTime.parse(time)); }
+        void plus(Duration d) { now = now.plus(d); }
+    }
+
+    record SentMail(String to, String subject, String body) { }
+
+    static final class Mailbox implements MailSender {
+        final List<SentMail> sent = new ArrayList<>();
+        boolean broken;
+        @Override public void send(String to, String subject, String body) {
+            if (broken) throw new IllegalStateException("SMTP hỏng");
+            sent.add(new SentMail(to, subject, body));
+        }
+        String lastTo(String to) { return sent.stream().filter(m -> m.to().equals(to)).reduce((a, b) -> b).orElseThrow().body(); }
+    }
+
+    private static final class PlainHasher implements PasswordHasher {
+        @Override public String hash(String raw) { return "h:" + raw; }
+        @Override public boolean matches(String raw, String hash) { return hash.equals("h:" + raw); }
+    }
+
+    private static final class PlainCipher implements FieldCipher {
+        @Override public String encrypt(String plain) { return new StringBuilder(plain).reverse().toString(); }
+        @Override public String decrypt(String cipher) { return encrypt(cipher); }
+    }
+
+    private final class PlainTokens implements AccessTokens {
+        private final Map<String, Instant> expiry = new HashMap<>();
+        @Override public String issue(Claims c, Instant expiresAt) {
+            String t = c.userId() + "." + c.epoch();
+            expiry.put(t, expiresAt);
+            return t;
+        }
+        @Override public Optional<Claims> read(String t) {
+            if (!expiry.containsKey(t) || !expiry.get(t).isAfter(clock.instant())) return Optional.empty();
+            String[] p = t.split("\\.");
+            return Optional.of(new Claims(p[0], Integer.parseInt(p[1])));
+        }
+    }
+
+    final Db db = TestDb.DB;
+    final TestClock clock = new TestClock();
+    final Mailbox mailbox = new Mailbox();
+    final JdbcShared shared = new JdbcShared(db, clock);
+    final JdbcIdentity.Users userStore = new JdbcIdentity.Users(db);
+    final JdbcPatients patientStore = new JdbcPatients(db);
+    final JdbcOutbox outbox = new JdbcOutbox(db);
+    final OneTimeCodes codes = new OneTimeCodes(new JdbcIdentity.Codes(db), (k, n, w) -> { }, TestDb.TX, clock);
+    final PatientService patients = new PatientService(patientStore, id -> false, new PlainCipher(), shared, codes, shared, shared, TestDb.TX, clock);
+    final AccountService accounts = new AccountService(userStore, new JdbcIdentity.RefreshTokens(db), codes, new PlainHasher(), new PlainTokens(),
+        patients, shared, outbox, (k, n, w) -> { }, shared, TestDb.TX, clock, "https://songtu.test");
+    final List<String> undeliverable = new ArrayList<>();
+    final MailDispatcher mails = new MailDispatcher(outbox, mailbox, (type, ref) -> undeliverable.add(type + ":" + ref), TestDb.TX, clock);
+
+    World() { TestDb.empty(); }
+
+    Actor user(Role role, String name) {
+        String id = Ids.next();
+        userStore.insert(new User(id, id.toLowerCase() + "@songtu.test", null, "h:matkhau1", name, role, User.Status.ACTIVE, 0, null, null, 0), clock.instant());
+        return new Actor(id, role, "10.0.0.1");
+    }
+
+    /** Đăng ký và xác minh như người dùng thật. */
+    Actor patient(String name, String phone) {
+        String email = phone + "@khach.test";
+        accounts.register(new AccountUseCases.Register(email, phone, "matkhau1", name, LocalDate.of(1990, 5, 20), Gender.FEMALE, true), "1.2.3.4");
+        var s = accounts.verify(email, otp(email), "1.2.3.4");
+        return new Actor(s.me().id(), Role.PATIENT, "1.2.3.4");
+    }
+
+    String otp(String email) {
+        mails.dispatch();
+        return mailbox.lastTo(email).replaceAll("(?s).*?(\\d{6}).*", "$1");
+    }
+
+    String selfProfile(Actor actor) { return patients.mine(actor).getFirst().id(); }
+
+    long count(String sql) { return db.sql(sql).count(); }
+
+    static void refused(String code, Runnable action) {
+        BusinessException e = Assertions.assertThrows(BusinessException.class, action::run);
+        Assertions.assertEquals(code, e.code(), e.getMessage() + " " + e.fields());
+    }
+
+    static BusinessException refusal(Supplier<?> action) { return Assertions.assertThrows(BusinessException.class, action::get); }
+}
