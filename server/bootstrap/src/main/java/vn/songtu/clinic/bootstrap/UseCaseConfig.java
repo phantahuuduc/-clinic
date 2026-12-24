@@ -25,6 +25,8 @@ import vn.songtu.clinic.application.patient.PatientService;
 import vn.songtu.clinic.application.patient.out.FieldCipher;
 import vn.songtu.clinic.application.patient.out.PatientActivity;
 import vn.songtu.clinic.application.patient.out.PatientStore;
+import vn.songtu.clinic.application.reception.ReceptionService;
+import vn.songtu.clinic.application.reception.out.TicketStore;
 import vn.songtu.clinic.application.schedule.ScheduleService;
 import vn.songtu.clinic.application.schedule.in.ScheduleUseCases;
 import vn.songtu.clinic.application.schedule.out.ShiftAppointments;
@@ -33,6 +35,7 @@ import vn.songtu.clinic.application.shared.out.AuditTrail;
 import vn.songtu.clinic.application.shared.out.Counters;
 import vn.songtu.clinic.application.shared.out.RateLimiter;
 import vn.songtu.clinic.application.shared.out.UnitOfWork;
+import vn.songtu.clinic.application.visit.VisitListener;
 
 /** Nơi duy nhất ráp ca sử dụng với bộ chuyển. */
 @Configuration
@@ -72,8 +75,16 @@ class UseCaseConfig {
 
     @Bean
     BookingService bookingService(AppointmentStore store, IdempotencyStore keys, PatientStore patients, CatalogStore catalog, ShiftStore shifts,
-                                  SettingsStore settings, BookingMails mails, RateLimiter limiter, AuditTrail audit, UnitOfWork tx, Clock clock) {
-        return new BookingService(store, keys, patients, catalog, shifts, settings, mails, limiter, audit, tx, clock);
+                                  SettingsStore settings, BookingMails mails, ReceptionService reception, RateLimiter limiter, AuditTrail audit,
+                                  UnitOfWork tx, Clock clock) {
+        return new BookingService(store, keys, patients, catalog, shifts, settings, mails, reception::position, limiter, audit, tx, clock);
+    }
+
+    @Bean
+    ReceptionService receptionService(TicketStore tickets, AppointmentStore appointments, IdempotencyStore keys, PatientStore patients, PatientService patientService,
+                                      CatalogStore catalog, ShiftStore shifts, SettingsStore settings, AuditTrail audit, UnitOfWork tx, Clock clock) {
+        return new ReceptionService(tickets, appointments, keys, patients, patientService, catalog, shifts, settings, (patient, except) -> 0,
+            new VisitListener() { }, audit, tx, clock);
     }
 
     @Bean

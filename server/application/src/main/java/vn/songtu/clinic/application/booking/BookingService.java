@@ -7,6 +7,7 @@ import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import vn.songtu.clinic.application.booking.Appointment.CancelBy;
 import vn.songtu.clinic.application.booking.Appointment.Source;
 import vn.songtu.clinic.application.booking.in.AppointmentView;
@@ -21,6 +22,7 @@ import vn.songtu.clinic.application.catalog.out.CatalogStore;
 import vn.songtu.clinic.application.clinic.out.SettingsStore;
 import vn.songtu.clinic.application.patient.Patient;
 import vn.songtu.clinic.application.patient.out.PatientStore;
+import vn.songtu.clinic.application.reception.in.ReceptionViews.Position;
 import vn.songtu.clinic.application.schedule.Shift;
 import vn.songtu.clinic.application.schedule.out.ShiftStore;
 import vn.songtu.clinic.application.shared.Actor;
@@ -46,7 +48,6 @@ import vn.songtu.clinic.domain.shared.VnTime;
 /** Đặt, đổi, hủy lịch (SDS 3.1, 3.2). Thứ tự khóa luôn là: hồ sơ, lịch hẹn, khung giờ. */
 public final class BookingService implements BookingUseCases, BookingJobs {
 
-    private static final String CODE_LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // bỏ I, L, O, 0, 1 vì dễ đọc nhầm qua điện thoại
     private static final Duration NO_SHOW_WINDOW = Duration.ofDays(90);
     private static final Duration AFTER_SHIFT = Duration.ofMinutes(30);
     private static final Duration REMIND_BEFORE = Duration.ofHours(24);
@@ -59,13 +60,14 @@ public final class BookingService implements BookingUseCases, BookingJobs {
     private final ShiftStore shifts;
     private final SettingsStore settings;
     private final BookingMails mails;
+    private final Function<String, Position> positions;
     private final RateLimiter limiter;
     private final AuditTrail audit;
     private final UnitOfWork tx;
     private final Clock clock;
 
     public BookingService(AppointmentStore store, IdempotencyStore keys, PatientStore patients, CatalogStore catalog, ShiftStore shifts, SettingsStore settings,
-                          BookingMails mails, RateLimiter limiter, AuditTrail audit, UnitOfWork tx, Clock clock) {
+                          BookingMails mails, Function<String, Position> positions, RateLimiter limiter, AuditTrail audit, UnitOfWork tx, Clock clock) {
         this.store = store;
         this.keys = keys;
         this.patients = patients;
@@ -73,6 +75,7 @@ public final class BookingService implements BookingUseCases, BookingJobs {
         this.shifts = shifts;
         this.settings = settings;
         this.mails = mails;
+        this.positions = positions;
         this.limiter = limiter;
         this.audit = audit;
         this.tx = tx;
@@ -286,7 +289,7 @@ public final class BookingService implements BookingUseCases, BookingJobs {
         boolean needsApproval = source == Source.ONLINE && (!s.rules().autoConfirm() || store.noShows(p.id(), now.minus(NO_SHOW_WINDOW)) >= s.rules().noShowLimit());
         AppointmentStatus status = needsApproval ? AppointmentStatus.PENDING : AppointmentStatus.CONFIRMED;
         Instant deadline = needsApproval ? BookingRules.confirmDeadline(now, c.startAt(), s, d -> shifts.holiday(d).isPresent()) : null;
-        Appointment a = new Appointment(Ids.next(), code(), Secrets.token(), p.id(), doctorId, c.serviceId(), run.getFirst().shiftId(), c.startAt(), end, status, source,
+        Appointment a = new Appointment(Ids.next(), BookingCodes.next(), Secrets.token(), p.id(), doctorId, c.serviceId(), run.getFirst().shiftId(), c.startAt(), end, status, source,
             offer.price(), Text.cleanOrNull(c.reason()), deadline, 0, false, null, null, null, now);
         store.insert(a, actor.userId(), now);
         hold(run, a.id(), doctorId, c.serviceId());
@@ -428,17 +431,11 @@ public final class BookingService implements BookingUseCases, BookingJobs {
         int left = Math.max(0, r.maxReschedules() - v.rescheduleCount());
         String qr = v.status().isUpcoming() || v.status() == AppointmentStatus.CHECKED_IN ? store.find(v.id()).orElseThrow().qrToken() : null;
         return new Ticket(v, qr, v.status().isUpcoming() && inTime && left > 0, v.status() == AppointmentStatus.PENDING || v.status() == AppointmentStatus.CONFIRMED && inTime,
-            BookingRules.changeBefore(v.startAt(), r.cancelHours()), left);
+            BookingRules.changeBefore(v.startAt(), r.cancelHours()), left, positions.apply(v.id()));
     }
 
     static BusinessException stale(AppointmentStatus now) {
         return BusinessException.conflict("WRONG_STATUS", "Lịch hẹn đang ở trạng thái “" + now.label + "”.", Map.of("status", now.name()));
-    }
-
-    private static String code() {
-        StringBuilder b = new StringBuilder("ST-");
-        for (int i = 0; i < 6; i++) b.append(CODE_LETTERS.charAt(Secrets.below(CODE_LETTERS.length())));
-        return b.toString();
     }
 
     private String hotline() { return settings.load().info().hotline(); }

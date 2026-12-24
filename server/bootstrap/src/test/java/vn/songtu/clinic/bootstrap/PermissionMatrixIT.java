@@ -16,7 +16,7 @@ import vn.songtu.clinic.application.shared.Role;
 /** Quét mọi đường dẫn thật của API, nên đường dẫn mới quên khai báo quyền cũng bị bắt. */
 class PermissionMatrixIT extends HttpIT {
 
-    private static final Set<String> PUBLIC = Set.of("/clinic", "/specialties", "/services", "/doctors", "/doctors/{id}", "/availability", "/holidays");
+    private static final Set<String> PUBLIC = Set.of("/clinic", "/specialties", "/services", "/doctors", "/doctors/{id}", "/availability", "/holidays", "/board");
     private static final Map<String, Set<Role>> AREAS = Map.of(
         "/account", Set.of(Role.values()),
         "/me/", Set.of(Role.PATIENT),

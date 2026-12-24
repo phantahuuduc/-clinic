@@ -14,12 +14,15 @@ Tên kiểm thử mang mã quy tắc nên tìm được bằng `grep -r "QT-22" 
 | HS-01 | `PatientIT` thêm con; trẻ từ 7 tuổi phải được hỏi ý kiến |
 | HS-02 | `PatientIT` phân biệt chưa khai thác, không dị ứng và có dị ứng |
 | HS-04 | `PatientIT` hồ sơ tạo tại quầy chỉ nối vào tài khoản bằng mã do khách tạo |
+| KB-01 | `ReceptionIT` gọi đủ 3 lần mới bỏ qua được; quay lại đứng sau người kế tiếp<br>`ReceptionIT` không gọi người mới khi đang khám dở, trừ khi khách kia đang chờ kết quả<br>`ReceptionIT` hai màn hình cùng bấm gọi thì chỉ một khách được gọi |
+| KB-03 | `ReceptionIT` không gọi người mới khi đang khám dở, trừ khi khách kia đang chờ kết quả |
 | LH-01 | `BookingIT` đặt lịch được xác nhận ngay, giữ khung, gửi thư không có thông tin bệnh<br>`BookingIT` khung bị lấy thì gợi ý giờ gần nhất<br>`BookingIT` bấm hai lần hoặc mạng gửi lại thì chỉ có một lịch, kể cả khi hai lượt chạy song song<br>`BookingIT` bác sĩ nào cũng được thì chọn người ít lịch nhất |
 | LH-02 | `BookingIT` 100 yêu cầu cùng một khung, đúng 1 thành công, 99 nhận SLOT_TAKEN |
 | LH-03 | `BookingIT` tắt tự xác nhận thì chờ duyệt; duyệt, từ chối, quá hạn tự hủy và mở khung<br>`BookingIT` lễ tân tìm lịch theo ngày, trạng thái, mã, điện thoại, tên không dấu |
 | LH-04 | `BookingIT` khách hủy đúng 120 phút trước thì được, 119 phút thì không; khung mở lại ngay |
 | LH-05 | `BookingIT` đặt lịch được xác nhận ngay, giữ khung, gửi thư không có thông tin bệnh<br>`BookingIT` nhắc 24 giờ đúng một lần, tính lại khi đổi giờ, lịch đặt sát ngày thì không nhắc |
 | LH-06 | `BookingIT` vắng 2 lần trong 90 ngày thì lần sau phải chờ duyệt |
+| LH-07 | `ReceptionIT` màn hình khu chờ chỉ có số; thẻ hẹn cho biết còn mấy người trước |
 | QT-01 | `AccountIT` không đồng ý hoặc chưa đủ 18 tuổi thì không tạo được tài khoản<br>`PatientIT` thêm con; trẻ từ 7 tuổi phải được hỏi ý kiến<br>`PatientFormTest` mốc 18 tuổi và 7 tuổi<br>`PatientFormTest` hồ sơ trẻ em thiếu người giám hộ thì bị từ chối |
 | QT-01b | `BookingIT` hồ sơ đã rút đồng ý không đặt được; còn lịch thì không rút hay ẩn được<br>`PatientIT` rút đồng ý rồi cấp lại, cả hai lần đều để lại bằng chứng |
 | QT-02 | `PatientIT` tối đa 10 hồ sơ; trùng thì cảnh báo nhưng vẫn thêm được khi xác nhận<br>`PatientIT` hồ sơ tạo tại quầy chỉ nối vào tài khoản bằng mã do khách tạo |
@@ -29,23 +32,33 @@ Tên kiểm thử mang mã quy tắc nên tìm được bằng `grep -r "QT-22" 
 | QT-06 | `BookingIT` khách hủy đúng 120 phút trước thì được, 119 phút thì không; khung mở lại ngay<br>`BookingRulesTest` hủy đúng 120 phút trước giờ khám thì được, 119 phút thì không |
 | QT-07 | `BookingIT` đổi tối đa 2 lần, giữ mã hẹn, khung cũ mở lại<br>`BookingIT` khung mới bị lấy thì lịch cũ còn nguyên<br>`BookingIT` dời một khung khi dịch vụ chiếm hai khung thì dùng lại khung chung<br>`BookingIT` đổi bác sĩ thì tính giá mới và khách phải xác nhận |
 | QT-08 | `BookingIT` ca bị hủy, chuyển hoặc hủy hết lịch mới đóng được; giá giữ nguyên, khách không mất lượt đổi<br>`BookingIT` không duyệt được lịch thuộc ca đang xử lý hủy<br>`ScheduleIT` ca còn lịch thì khóa khung và chờ xử lý, hết lịch mới đóng được<br>`ScheduleIT` rút ngắn ca chỉ bỏ phần sau; ca đang diễn ra thì bỏ từ bây giờ |
-| QT-10 | `ScheduleIT` khách phải đặt trước 2 giờ, lễ tân thì không; không quá 30 ngày |
+| QT-09 | `ReceptionIT` tra bằng QR, mã hẹn hoặc số điện thoại; tiếp đón cấp số một lần |
+| QT-10 | `ReceptionIT` vãng lai lấy khung trống gần nhất, kể cả khung đang chạy; hết khung thì chèn tối đa 4<br>`ReceptionIT` hai quầy cùng chèn một lúc không vượt hạn mức và không trùng số<br>`ScheduleIT` khách phải đặt trước 2 giờ, lễ tân thì không; không quá 30 ngày |
+| QT-11 | `ReceptionIT` đúng hẹn xếp theo giờ hẹn, trễ 16 phút xếp theo giờ đến<br>`QueueRulesTest` trễ đúng 15 phút giữ thứ tự, 16 phút xếp theo giờ đến<br>`QueueRulesTest` ưu tiên trước, rồi mốc giờ, số thứ tự chỉ phân định khi bằng giờ<br>`QueueRulesTest` khách chèn thêm đứng cuối hàng |
+| QT-12 | `ReceptionIT` gọi đủ 3 lần mới bỏ qua được; quay lại đứng sau người kế tiếp<br>`ReceptionIT` khách bỏ về; phiếu bỏ qua tự đóng sau ca 30 phút; phiếu sót qua đêm vào danh sách cần gọi<br>`QueueRulesTest` khách quay lại đứng ngay sau người kế tiếp, kể cả khi người kế tiếp là ưu tiên |
+| QT-12b | `ReceptionIT` khách bỏ về; phiếu bỏ qua tự đóng sau ca 30 phút; phiếu sót qua đêm vào danh sách cần gọi |
+| QT-13 | `ReceptionIT` ưu tiên lên đầu hàng, phải khớp tuổi, có nhật ký<br>`QueueRulesTest` ưu tiên theo tuổi phải khớp ngày sinh |
 | QT-22 | `AccountIT` sai 5 lần thì khóa 15 phút, mật khẩu đúng cũng không vào được, rồi tự mở<br>`AccountIT` quên mật khẩu trả lời như nhau, liên kết dùng một lần trong 15 phút, đăng xuất mọi nơi<br>`LoginGuardTest` lần sai thứ 5 thì khóa đúng 15 phút rồi tự mở<br>`LoginGuardTest` sai rải rác quá 15 phút thì đếm lại từ đầu<br>`LoginGuardTest` hết khóa mà sai tiếp thì chỉ tính là lần đầu |
 | QT-23 | `AccountIT` thư hỏng được thử lại sau 1, 5, 15 phút rồi mới bỏ<br>`BookingIT` nhắc 24 giờ đúng một lần, tính lại khi đổi giờ, lịch đặt sát ngày thì không nhắc<br>`BookingIT` đặt hộ khách không có email thì vào danh sách cần gọi; khách báo hủy thì hủy lịch |
 | QT-24 | `ScheduleIT` thêm ngày nghỉ vào ngày đã có ca thì các ca đó chuyển sang xử lý<br>`SharedTest` 23:59 giờ Việt Nam vẫn thuộc ngày hôm đó |
 | QT-25 | `ScheduleIT` hủy xong thì xếp lại được ca khác cùng giờ |
+| QT-26 | `ReceptionIT` bác sĩ nghỉ giữa ca, khách đang chờ được chuyển phòng, giữ giá và mốc thứ tự, ca đóng được |
 | QT-27 | `BookingIT` giá chốt lúc đặt; giá đổi giữa chừng thì hỏi lại |
 | QT-A1 | `ScheduleIT` khóa bác sĩ còn ca thì phải xử lý ca trước<br>`ScheduleIT` tạo nhân viên thì gửi thư mời; gửi lại được khi chưa kích hoạt |
 | QT-A2 | `ScheduleIT` đổi cấu hình có hiệu lực ngay, đọc lại đúng, có nhật ký<br>`ClinicSettingsTest` giá trị mặc định khớp các số in đậm trong SRS mục 4<br>`ClinicSettingsTest` cấu hình sai bị từ chối và chỉ rõ từng ô |
 | QT-A4 | `StartupIT` nhật ký không sửa, không xóa được |
-| TD-01 | `PatientIT` lễ tân tìm theo số điện thoại, mã hồ sơ hoặc tên không dấu, không thấy tên chất dị ứng |
+| TD-01 | `PatientIT` lễ tân tìm theo số điện thoại, mã hồ sơ hoặc tên không dấu, không thấy tên chất dị ứng<br>`ReceptionIT` tra bằng QR, mã hẹn hoặc số điện thoại; tiếp đón cấp số một lần |
+| TD-02 | `ReceptionIT` vãng lai lấy khung trống gần nhất, kể cả khung đang chạy; hết khung thì chèn tối đa 4 |
 | TD-03 | `BookingIT` đặt hộ khách không có email thì vào danh sách cần gọi; khách báo hủy thì hủy lịch |
+| TD-04 | `ReceptionIT` đúng hẹn xếp theo giờ hẹn, trễ 16 phút xếp theo giờ đến |
 | TD-05 | `BookingIT` đặt hộ khách không có email thì vào danh sách cần gọi; khách báo hủy thì hủy lịch |
-| TD-06 | `ScheduleIT` báo trễ chỉ do lễ tân hoặc đúng bác sĩ của ca |
+| TD-06 | `ScheduleIT` báo trễ chỉ do lễ tân hoặc đúng bác sĩ của ca<br>`QueueRulesTest` bác sĩ báo trễ 20 phút thì khách đến sau 30 phút vẫn không bị tính trễ |
+| TD-07 | `ReceptionIT` bác sĩ nghỉ giữa ca, khách đang chờ được chuyển phòng, giữ giá và mốc thứ tự, ca đóng được |
+| TD-08 | `ReceptionIT` màn hình khu chờ chỉ có số; thẻ hẹn cho biết còn mấy người trước |
 | TK-01 | `AccountIT` đăng ký, xác minh OTP thì có tài khoản, hồ sơ “Bản thân” và bằng chứng đồng ý<br>`AccountIT` OTP hết hạn sau 10 phút, sai 5 lần thì mã đúng cũng hỏng<br>`AccountIT` email và số điện thoại không trùng; người chưa xác minh không giữ chỗ |
 | TK-02 | `AccountIT` đăng xuất và hết hạn làm mất hiệu lực phiên |
 | TK-03 | `AccountIT` đổi mật khẩu cần đúng mật khẩu cũ và khác mật khẩu cũ |
 | TK-04 | `BookingIT` lịch của người khác trả về như không tồn tại<br>`PatientIT` hồ sơ của người khác trả về như không tồn tại; sai vai trò bị từ chối<br>`AccountHttpIT` chưa đăng nhập 401, sai vai trò 403, lỗi có mã ổn định<br>`PermissionMatrixIT` mỗi vai trò chỉ vào được khu của mình trên mọi đường dẫn |
 | TK-05 | `AccountIT` chủ phòng khám đầu tiên chỉ được tạo một lần |
 
-Chưa có kiểm thử máy chủ mang mã riêng (40): DG-01, HS-03, KB-01, KB-02, KB-03, KB-04, KB-05, KB-06, KB-07, LH-07, QT-09, QT-11, QT-12, QT-12b, QT-13, QT-14, QT-15, QT-15b, QT-15c, QT-16, QT-16b, QT-17, QT-17b, QT-18, QT-19, QT-19b, QT-19c, QT-20, QT-21, QT-26, QT-A3, TD-02, TD-04, TD-07, TD-08, TP-01, TP-02, TP-03, TP-04, TP-05.
+Chưa có kiểm thử máy chủ mang mã riêng (27): DG-01, HS-03, KB-02, KB-04, KB-05, KB-06, KB-07, QT-14, QT-15, QT-15b, QT-15c, QT-16, QT-16b, QT-17, QT-17b, QT-18, QT-19, QT-19b, QT-19c, QT-20, QT-21, QT-A3, TP-01, TP-02, TP-03, TP-04, TP-05.

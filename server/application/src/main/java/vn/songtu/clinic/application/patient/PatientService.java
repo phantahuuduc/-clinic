@@ -205,6 +205,18 @@ public final class PatientService implements PatientUseCases {
         });
     }
 
+    /** Lễ tân điền thêm chỗ còn trống khi tiếp đón; không ghi đè thông tin đã có. */
+    public void fillBlanks(Actor actor, Patient p, String identityNo, String address) {
+        String id = p.identityEnc() == null ? Text.cleanOrNull(identityNo) : null;
+        String home = p.address() == null ? Text.cleanOrNull(address) : p.address();
+        if (id == null && java.util.Objects.equals(home, p.address())) return;
+        PatientForm form = new PatientForm(p.fullName(), p.dob(), p.gender(), p.phone(), id, home, p.guardianName());
+        form.check(today(), false);
+        Patient updated = apply(p, form);
+        patients.update(updated);
+        auditChange(actor, p, updated);
+    }
+
     /** Tạo hồ sơ “Bản thân” khi đăng ký xong. Gọi trong giao dịch của bên đăng ký. */
     public Patient createSelf(Actor actor, PatientForm form) { return create(actor, actor.userId(), Relation.SELF, form, false); }
 

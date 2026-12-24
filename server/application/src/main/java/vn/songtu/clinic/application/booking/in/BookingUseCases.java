@@ -3,6 +3,7 @@ package vn.songtu.clinic.application.booking.in;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import vn.songtu.clinic.application.reception.in.ReceptionViews.Position;
 import vn.songtu.clinic.application.shared.Actor;
 import vn.songtu.clinic.application.shared.Page;
 import vn.songtu.clinic.domain.booking.AppointmentStatus;
@@ -16,8 +17,9 @@ public interface BookingUseCases {
 
     record Reschedule(String doctorId, Instant startAt, Long expectedPrice) { }
 
-    /** Dạng bệnh nhân thấy: kèm QR và những việc còn làm được. */
-    record Ticket(AppointmentView appointment, String qr, boolean canReschedule, boolean canCancel, Instant changeBefore, int reschedulesLeft) { }
+    /** Dạng bệnh nhân thấy: kèm QR, những việc còn làm được, và vị trí hàng đợi khi đã tiếp đón (LH-07). */
+    record Ticket(AppointmentView appointment, String qr, boolean canReschedule, boolean canCancel, Instant changeBefore, int reschedulesLeft,
+                  Position queue) { }
 
     record CallTask(String id, String reason, String result, String note, Instant createdAt, AppointmentView appointment) { }
 
