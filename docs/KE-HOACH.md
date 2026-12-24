@@ -1,0 +1,25 @@
+# Kế hoạch thực hiện
+
+Mỗi dòng là một PR vào `main`. PR chỉ được gộp khi CI xanh. Mã trong ngoặc là yêu cầu ở SRS.
+
+| # | Nhánh | Nội dung | Yêu cầu | Trạng thái |
+| --- | --- | --- | --- | --- |
+| 1 | chore/nen-mong | Tài liệu, khung hexagonal, CI | – | Xong |
+| 2 | feat/tai-khoan | Đăng ký OTP, đăng nhập, khóa tạm, khôi phục, phân quyền, nhật ký | TK-01…05, QT-A4 | Chờ |
+| 3 | feat/ho-so | Hồ sơ gia đình, dị ứng, đồng ý dữ liệu | HS-01, 02, 04 | Chờ |
+| 4 | feat/danh-muc-ca-truc | Danh mục, nhân sự, cấu hình, ca trực, khung giờ | DM-01…03, CT-01…04, QT-A1, A2 | Chờ |
+| 5 | feat/dat-lich | Đặt, đổi, hủy, duyệt, email, tác vụ nền | LH-01…06 | Chờ |
+| 6 | feat/tiep-don | Tiếp đón, vãng lai, hàng đợi, gọi nhắc, chuyển phòng | LH-07, TD-01…08, KB-01 | Chờ |
+| 7 | feat/kham-benh | Phiếu khám, chỉ định, tệp, đơn thuốc PDF, tái khám | KB-02…07, HS-03 | Chờ |
+| 8 | feat/thu-phi | Phiếu thu, VietQR, ca thu ngân, giảm, hoàn, biên lai | TP-01…05 | Chờ |
+| 9 | feat/bao-cao-danh-gia | Đánh giá, báo cáo, mở bệnh án khẩn cấp | DG-01, QT-A3 | Chờ |
+| 10 | feat/web-benh-nhan | Nền giao diện, trang chủ 3D, tài khoản, đặt lịch, thẻ hẹn, hồ sơ | giao diện bệnh nhân | Chờ |
+| 11 | feat/web-phong-kham | Quầy, thu phí, phòng khám, quản trị | giao diện nhân viên | Chờ |
+| 12 | chore/van-hanh | Docker, dữ liệu mẫu, kiểm thử đầu cuối, tải, sao lưu | mục 7 của SDS | Chờ |
+
+## Định nghĩa “xong”
+
+1. Quy tắc QT liên quan có ca kiểm thử mang đúng mã QT trong tên.
+2. Luồng ghi dữ liệu có kiểm thử với MySQL thật.
+3. `docs/TRUY-VET.md` trỏ từ yêu cầu tới kiểm thử.
+4. CI xanh: biên dịch, đơn vị, tích hợp, kiến trúc, giao diện.

@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  server:
+    name: Máy chủ
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: songtu
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd "mysqladmin ping -uroot -proot" --health-interval 5s --health-retries 20
+    env:
+      IT_DB_URL: jdbc:mysql://127.0.0.1:3306/songtu
+      IT_DB_USER: root
+      IT_DB_PASSWORD: root
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - name: Biên dịch, kiểm thử đơn vị và tích hợp
+        run: mvn -B -ntp -f server verify 2>&1 | tee "$RUNNER_TEMP/build.log"; exit ${PIPESTATUS[0]}
+        shell: bash
+      - name: Đưa lỗi lên trang PR
+        if: failure()
+        run: python3 .github/scripts/annotate.py "$RUNNER_TEMP/build.log"
+
+  web:
+    name: Giao diện
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run types
+      - run: npm run lint
+      - run: npm run test
+      - run: npm run build
