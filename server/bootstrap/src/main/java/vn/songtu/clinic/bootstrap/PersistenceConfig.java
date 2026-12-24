@@ -14,6 +14,7 @@ import vn.songtu.clinic.application.patient.out.PatientStore;
 import vn.songtu.clinic.application.schedule.out.ShiftStore;
 import vn.songtu.clinic.application.shared.out.UnitOfWork;
 import vn.songtu.clinic.persistence.Db;
+import vn.songtu.clinic.persistence.JdbcAppointments;
 import vn.songtu.clinic.persistence.JdbcCatalog;
 import vn.songtu.clinic.persistence.JdbcIdentity;
 import vn.songtu.clinic.persistence.JdbcOutbox;
@@ -52,6 +53,10 @@ class PersistenceConfig {
 
     @Bean
     ShiftStore shifts(Db db) { return new JdbcShifts(db); }
+
+    /** Lịch hẹn, khóa chống lặp, và câu trả lời cho ca trực, hồ sơ. */
+    @Bean
+    JdbcAppointments appointments(Db db) { return new JdbcAppointments(db); }
 
     @Bean
     Outbox outbox(Db db) { return new JdbcOutbox(db); }
