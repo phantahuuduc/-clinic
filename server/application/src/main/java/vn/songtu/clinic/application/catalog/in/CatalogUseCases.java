@@ -16,9 +16,9 @@ public interface CatalogUseCases {
 
     record Holiday(LocalDate day, String name) { }
 
-    /** Phần cấu hình công khai. */
+    /** Phần cấu hình công khai. @param now giờ máy chủ, để giao diện không phụ thuộc đồng hồ của khách */
     record ClinicInfo(String name, String address, String hotline, String email, java.util.Map<java.time.DayOfWeek, ClinicSettings.Hours> openingHours,
-                      int cancelHours, int minLeadHours, int maxAheadDays, String policyVersion) { }
+                      int cancelHours, int minLeadHours, int maxAheadDays, String policyVersion, java.time.Instant now) { }
 
     ClinicInfo clinic();
 

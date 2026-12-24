@@ -32,7 +32,7 @@ import vn.songtu.clinic.infra.SmtpMailSender;
 class InfraConfig {
 
     @Bean
-    Clock clock() { return Clock.systemUTC(); }
+    Clock clock(ClinicProperties p) { return p.demo() ? new DemoClock() : Clock.systemUTC(); }
 
     @Bean
     FieldCipher fieldCipher(ClinicProperties p) { return new AesFieldCipher(p.fieldKey()); }
@@ -60,6 +60,6 @@ class InfraConfig {
 
     @Bean
     MailSender clinicMail(ClinicProperties p, ObjectProvider<JavaMailSender> smtp) {
-        return "log".equals(p.mail().mode()) ? new LogMailSender() : new SmtpMailSender(smtp.getObject(), p.mail().from());
+        return p.demo() || "log".equals(p.mail().mode()) ? new LogMailSender() : new SmtpMailSender(smtp.getObject(), p.mail().from());
     }
 }

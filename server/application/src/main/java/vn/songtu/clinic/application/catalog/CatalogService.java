@@ -55,7 +55,7 @@ public final class CatalogService implements CatalogUseCases {
     public ClinicInfo clinic() {
         ClinicSettings s = settings.load();
         return new ClinicInfo(s.info().name(), s.info().address(), s.info().hotline(), s.info().email(), s.openingHours(),
-            s.rules().cancelHours(), s.rules().minLeadHours(), s.rules().maxAheadDays(), s.info().policyVersion());
+            s.rules().cancelHours(), s.rules().minLeadHours(), s.rules().maxAheadDays(), s.info().policyVersion(), clock.instant());
     }
 
     @Override

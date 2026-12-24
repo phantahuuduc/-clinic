@@ -12,6 +12,7 @@ Mỗi dòng là một PR vào `main`. PR chỉ được gộp khi CI xanh. Mã t
 | 7 | feat/kham-benh | Phiếu khám, chỉ định, tệp, đơn thuốc PDF, tái khám | KB-02…07, HS-03 | Xong |
 | 8 | feat/thu-phi | Phiếu thu, VietQR, ca thu ngân, giảm, hoàn, biên lai | TP-01…05 | Xong |
 | 9 | feat/bao-cao-danh-gia | Đánh giá, báo cáo, mở bệnh án khẩn cấp | DG-01, QT-A3 | Xong |
+| 10a | feat/hop-dong-api | Kiểu dữ liệu giao diện sinh từ controller, lớp gọi API, dữ liệu mẫu và đồng hồ mô phỏng | SDS 4 | Xong |
 | 10 | feat/web-benh-nhan | Nền giao diện, trang chủ 3D, tài khoản, đặt lịch, thẻ hẹn, hồ sơ | giao diện bệnh nhân | Chờ |
 | 11 | feat/web-phong-kham | Quầy, thu phí, phòng khám, quản trị | giao diện nhân viên | Chờ |
 | 12 | chore/van-hanh | Docker, dữ liệu mẫu, kiểm thử đầu cuối, tải, sao lưu | mục 7 của SDS | Chờ |
