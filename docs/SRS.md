@@ -406,7 +406,7 @@ Tỷ lệ vắng = lịch vắng ÷ (lịch hoàn tất + lịch vắng). Tỷ l
 ### 8.2. Kịch bản nghiệm thu
 
 1. **Khép kín:** đặt lịch cho con → tiếp đón bằng QR → khám, thêm siêu âm → kê đơn → hoàn tất → thu kết hợp tiền mặt và chuyển khoản → in PDF → đánh giá → báo cáo khớp số tiền.
-2. **Tranh chấp:** 100 luồng JMeter vào cùng một khung.
+2. **Tranh chấp:** 100 yêu cầu cùng lúc vào một khung (`tools/load/tranh-chap.mjs`).
 3. **Đổi lịch thất bại:** khung mới bị lấy giữa chừng, lịch cũ còn nguyên.
 4. **Quá hạn:** lịch chờ xác nhận tự hủy, khung mở lại.
 5. **Bác sĩ nghỉ đột xuất:** ca có 5 lịch, xử lý hết mới đóng được.

@@ -83,11 +83,12 @@ public final class JdbcShifts implements ShiftStore {
     }
 
     @Override
-    public List<OpenSlot> openSlots(String doctorId, Instant from, Instant to) {
+    public List<OpenSlot> openSlots(String serviceId, String doctorId, Instant from, Instant to) {
         return db.sql("""
-                SELECT t.id, t.shift_id, t.doctor_id, t.start_at, t.end_at FROM time_slots t JOIN shifts s ON s.id = t.shift_id AND s.status = 'PUBLISHED'
-                 WHERE t.status = 'OPEN' AND t.start_at >= :from AND t.start_at < :to AND (:d IS NULL OR t.doctor_id = :d) ORDER BY t.doctor_id, t.start_at""")
-            .p("from", from).p("to", to).p("d", doctorId).list(OpenSlot.class);
+                SELECT t.id, t.shift_id, t.doctor_id, t.start_at, t.end_at
+                  FROM doctor_services ds JOIN time_slots t ON t.doctor_id = ds.doctor_id JOIN shifts s ON s.id = t.shift_id AND s.status = 'PUBLISHED'
+                 WHERE ds.service_id = :sv AND t.status = 'OPEN' AND t.start_at >= :from AND t.start_at < :to AND (:d IS NULL OR t.doctor_id = :d) ORDER BY t.doctor_id, t.start_at""")
+            .p("from", from).p("to", to).p("sv", serviceId).p("d", doctorId).list(OpenSlot.class);
     }
 
     @Override

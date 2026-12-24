@@ -15,7 +15,7 @@ Mỗi dòng là một PR vào `main`. PR chỉ được gộp khi CI xanh. Mã t
 | 10a | feat/hop-dong-api | Kiểu dữ liệu giao diện sinh từ controller, lớp gọi API, dữ liệu mẫu và đồng hồ mô phỏng | SDS 4 | Xong |
 | 10 | feat/web-benh-nhan | Nền giao diện, trang chủ 3D, tài khoản, đặt lịch, thẻ hẹn, hồ sơ | giao diện bệnh nhân | Xong |
 | 11 | feat/web-phong-kham | Quầy, thu phí, phòng khám, quản trị | giao diện nhân viên | Xong |
-| 12 | chore/van-hanh | Docker, dữ liệu mẫu, kiểm thử đầu cuối, tải, sao lưu | mục 7 của SDS | Chờ |
+| 12 | chore/van-hanh | Docker, dữ liệu mẫu, kiểm thử đầu cuối, tải, sao lưu | mục 7 của SDS | Xong |
 
 ## Định nghĩa “xong”
 

@@ -65,3 +65,39 @@ jobs:
       - run: npm run lint
       - run: npm run test
       - run: npm run build
+
+  e2e:
+    name: Đầu cuối
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dựng cả hệ thống bằng Docker với dữ liệu mẫu
+        run: |
+          DEMO=true deploy/tao-bi-mat.sh
+          docker compose -f deploy/compose.yml up -d --build --wait --wait-timeout 600
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: 100 người cùng đặt một khung
+        run: node tools/load/tranh-chap.mjs http://localhost:8088 100
+      - name: Sao lưu rồi phục hồi
+        run: |
+          deploy/sao-luu.sh "$RUNNER_TEMP/sao-luu"
+          XAC_NHAN=co deploy/phuc-hoi.sh "$RUNNER_TEMP"/sao-luu/*.sql.gz
+          curl --fail --silent http://localhost:8088/api/v1/doctors | grep -q 'Lê Thị Minh Châu'
+      - name: Kịch bản bốn vai trò
+        working-directory: web
+        env: { E2E_URL: "http://localhost:8088" }
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npx playwright test
+      - name: Nhật ký khi hỏng
+        if: failure()
+        run: docker compose -f deploy/compose.yml logs --tail 150 --no-color | tee "$RUNNER_TEMP/build.log"; python3 .github/scripts/annotate.py "$RUNNER_TEMP/build.log"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: playwright, path: web/playwright-report, retention-days: 7 }

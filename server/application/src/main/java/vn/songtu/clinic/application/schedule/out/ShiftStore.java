@@ -40,8 +40,8 @@ public interface ShiftStore {
 
     void deleteSlots(String shiftId, Instant from);
 
-    /** Khung còn trống trong các ca đã công bố, xếp theo bác sĩ rồi giờ. */
-    List<OpenSlot> openSlots(String doctorId, Instant from, Instant to);
+    /** Khung còn trống của những bác sĩ nhận dịch vụ này, trong các ca đã công bố, xếp theo bác sĩ rồi giờ. */
+    List<OpenSlot> openSlots(String serviceId, String doctorId, Instant from, Instant to);
 
     record OpenSlot(String id, String shiftId, String doctorId, Instant startAt, Instant endAt) {
         public Slot toSlot() { return new Slot(id, shiftId, startAt, endAt); }
