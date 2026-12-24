@@ -14,6 +14,7 @@ import vn.songtu.clinic.application.booking.in.AppointmentView;
 import vn.songtu.clinic.application.booking.in.BookingJobs;
 import vn.songtu.clinic.application.booking.in.BookingUseCases;
 import vn.songtu.clinic.application.booking.out.AppointmentStore;
+import vn.songtu.clinic.application.booking.out.FollowUpLinks;
 import vn.songtu.clinic.application.booking.out.IdempotencyStore;
 import vn.songtu.clinic.application.catalog.in.CatalogUseCases.DoctorFilter;
 import vn.songtu.clinic.application.catalog.in.CatalogViews.DoctorCard;
@@ -61,13 +62,14 @@ public final class BookingService implements BookingUseCases, BookingJobs {
     private final SettingsStore settings;
     private final BookingMails mails;
     private final Function<String, Position> positions;
+    private final FollowUpLinks followUps;
     private final RateLimiter limiter;
     private final AuditTrail audit;
     private final UnitOfWork tx;
     private final Clock clock;
 
     public BookingService(AppointmentStore store, IdempotencyStore keys, PatientStore patients, CatalogStore catalog, ShiftStore shifts, SettingsStore settings,
-                          BookingMails mails, Function<String, Position> positions, RateLimiter limiter, AuditTrail audit, UnitOfWork tx, Clock clock) {
+                          BookingMails mails, Function<String, Position> positions, FollowUpLinks followUps, RateLimiter limiter, AuditTrail audit, UnitOfWork tx, Clock clock) {
         this.store = store;
         this.keys = keys;
         this.patients = patients;
@@ -76,6 +78,7 @@ public final class BookingService implements BookingUseCases, BookingJobs {
         this.settings = settings;
         this.mails = mails;
         this.positions = positions;
+        this.followUps = followUps;
         this.limiter = limiter;
         this.audit = audit;
         this.tx = tx;
@@ -251,6 +254,7 @@ public final class BookingService implements BookingUseCases, BookingJobs {
             tx.run(() -> {
                 if (store.transition(a.id(), AppointmentStatus.CONFIRMED, AppointmentStatus.NO_SHOW)) {
                     store.log(a.id(), "NO_SHOW", AppointmentStatus.CONFIRMED, AppointmentStatus.NO_SHOW, null, null, clock.instant());
+                    followUps.release(a.id());
                 }
             });
         }
@@ -293,6 +297,9 @@ public final class BookingService implements BookingUseCases, BookingJobs {
             offer.price(), Text.cleanOrNull(c.reason()), deadline, 0, false, null, null, null, now);
         store.insert(a, actor.userId(), now);
         hold(run, a.id(), doctorId, c.serviceId());
+        if (c.followUpId() != null && !followUps.use(c.followUpId(), p.id(), a.id())) {
+            throw BusinessException.conflict("FOLLOW_UP_USED", "Đề nghị tái khám này đã được đặt hoặc đã hết hạn.");
+        }
         store.log(a.id(), "BOOK", null, status, actor.userId(), source.name(), now);
         mails.placed(view(a.id()));
         return a.id();
@@ -328,6 +335,7 @@ public final class BookingService implements BookingUseCases, BookingJobs {
         Instant now = clock.instant();
         if (!store.cancel(a.id(), a.status(), by, reason, now)) throw stale(a.status());
         store.release(a.id(), List.of(), now);
+        followUps.release(a.id());
         store.log(a.id(), "CANCEL", a.status(), AppointmentStatus.CANCELLED, actor.userId(), reason, now);
         if (by == CancelBy.CLINIC) audit.record(actor, "APPOINTMENT_CANCELLED", "appointment", a.id(), Map.of("reason", reason));
         mails.cancelled(view(a.id()), mailLead, mustReach);

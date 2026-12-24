@@ -41,7 +41,7 @@ class ReceptionIT {
 
     /** Lễ tân đặt hộ cho hồ sơ mới. */
     private String booked(String name, String time) {
-        return w.booking.bookByPhone(w.desk, new Book(w.walkInProfile(name, 30), w.khamNoi, an.id(), at(MONDAY, time), null, 200_000L), Ids.next()).id();
+        return w.booking.bookByPhone(w.desk, new Book(w.walkInProfile(name, 30), w.khamNoi, an.id(), at(MONDAY, time), null, 200_000L, null), Ids.next()).id();
     }
 
     private QueueEntry checkIn(String appointmentId) { return w.reception.checkIn(w.desk, appointmentId, PLAIN); }
@@ -82,7 +82,7 @@ class ReceptionIT {
     @DisplayName("UC-03: sai ngày, đã hủy, chưa duyệt đều nêu rõ lý do")
     void checkInProblems() {
         w.shift(an, w.p1, MONDAY.plusDays(1), "08:00", "10:00");
-        String tomorrow = w.booking.bookByPhone(w.desk, new Book(w.walkInProfile("Mai", 30), w.khamNoi, an.id(), at(MONDAY.plusDays(1), "08:00"), null, 200_000L), Ids.next()).id();
+        String tomorrow = w.booking.bookByPhone(w.desk, new Book(w.walkInProfile("Mai", 30), w.khamNoi, an.id(), at(MONDAY.plusDays(1), "08:00"), null, 200_000L, null), Ids.next()).id();
         refused("WRONG_DAY", () -> checkIn(tomorrow));
         String gone = booked("Bỏ", "09:00");
         w.booking.cancel(w.desk, gone, "Khách bận", true);

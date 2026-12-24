@@ -17,6 +17,7 @@ import vn.songtu.clinic.application.shared.out.UnitOfWork;
 import vn.songtu.clinic.persistence.Db;
 import vn.songtu.clinic.persistence.JdbcAppointments;
 import vn.songtu.clinic.persistence.JdbcCatalog;
+import vn.songtu.clinic.persistence.JdbcEncounters;
 import vn.songtu.clinic.persistence.JdbcIdentity;
 import vn.songtu.clinic.persistence.JdbcOutbox;
 import vn.songtu.clinic.persistence.JdbcPatients;
@@ -62,6 +63,10 @@ class PersistenceConfig {
 
     @Bean
     TicketStore tickets(Db db) { return new JdbcTickets(db); }
+
+    /** Phiếu khám và đề nghị tái khám. */
+    @Bean
+    JdbcEncounters encounters(Db db) { return new JdbcEncounters(db); }
 
     @Bean
     Outbox outbox(Db db) { return new JdbcOutbox(db); }

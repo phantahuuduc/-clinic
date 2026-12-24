@@ -21,6 +21,10 @@ import vn.songtu.clinic.application.booking.in.BookingUseCases.Ticket;
 import vn.songtu.clinic.application.catalog.CatalogService;
 import vn.songtu.clinic.application.catalog.in.CatalogUseCases.SaveStaff;
 import vn.songtu.clinic.application.catalog.in.CatalogViews.*;
+import vn.songtu.clinic.application.clinical.ClinicalService;
+import vn.songtu.clinic.application.clinical.out.FileStore;
+import vn.songtu.clinic.application.clinical.out.LinkSigner;
+import vn.songtu.clinic.application.clinical.out.PrescriptionPrinter;
 import vn.songtu.clinic.application.identity.AccountService;
 import vn.songtu.clinic.application.identity.OneTimeCodes;
 import vn.songtu.clinic.application.identity.User;
@@ -33,6 +37,8 @@ import vn.songtu.clinic.application.patient.PatientService;
 import vn.songtu.clinic.application.patient.out.FieldCipher;
 import vn.songtu.clinic.application.patient.in.PatientUseCases.DeskPatient;
 import vn.songtu.clinic.application.reception.ReceptionService;
+import vn.songtu.clinic.application.reception.in.ReceptionUseCases.CheckIn;
+import vn.songtu.clinic.application.reception.in.ReceptionUseCases.WalkIn;
 import vn.songtu.clinic.application.schedule.ScheduleService;
 import vn.songtu.clinic.application.schedule.in.ScheduleUseCases.CreateShifts;
 import vn.songtu.clinic.application.shared.Actor;
@@ -122,14 +128,29 @@ final class World {
 
     final BookingMails bookingMails = new BookingMails(outbox, appointments, patientStore, userStore, shared, clock);
     final List<String> visitLog = new ArrayList<>();
+    final Map<String, byte[]> disk = new HashMap<>();
+    PrescriptionPrinter.Sheet printed;
+    final JdbcEncounters encounters = new JdbcEncounters(db);
+    private final VisitListener billingLog = new VisitListener() {
+        @Override public void ordersChanged(String id) { visitLog.add("ordersChanged"); }
+        @Override public void completed(String id) { visitLog.add("completed"); }
+    };
+    final ClinicalService clinical = new ClinicalService(encounters, appointments, new JdbcTickets(db), patientStore, patients, catalogStore, userStore, shared,
+        new FileStore() {
+            @Override public void put(String key, byte[] content) { disk.put(key, content); }
+            @Override public byte[] get(String key) { return disk.get(key); }
+        }, new LinkSigner() {
+            @Override public String sign(String value) { return "s" + value.hashCode(); }
+            @Override public boolean verify(String value, String signature) { return sign(value).equals(signature); }
+        }, sheet -> { printed = sheet; return new byte[] {1}; }, new PlainCipher(), outbox, encounters, billingLog, shared, shared, TestDb.TX, clock, "https://songtu.test");
     final VisitListener visits = new VisitListener() {
         @Override public void checkedIn(String id) { visitLog.add("checkedIn"); }
-        @Override public void started(String id) { visitLog.add("started"); }
-        @Override public void abandoned(String id) { visitLog.add("abandoned"); }
+        @Override public void started(String id) { visitLog.add("started"); clinical.started(id); }
+        @Override public void abandoned(String id) { visitLog.add("abandoned"); clinical.abandoned(id); }
     };
     final ReceptionService reception = new ReceptionService(new JdbcTickets(db), appointments, appointments, patientStore, patients, catalogStore, shiftStore, shared,
         (patient, except) -> 0, visits, shared, TestDb.TX, clock);
-    final BookingService booking = new BookingService(appointments, appointments, patientStore, catalogStore, shiftStore, shared, bookingMails, reception::position,
+    final BookingService booking = new BookingService(appointments, appointments, patientStore, catalogStore, shiftStore, shared, bookingMails, reception::position, encounters,
         (k, n, win) -> { }, shared, TestDb.TX, clock);
 
     // Danh mục nhỏ: hai chuyên khoa, hai phòng, ba dịch vụ.
@@ -164,7 +185,7 @@ final class World {
     }
 
     Book request(Actor who, World.Doctor d, LocalDate day, String time) {
-        return new Book(selfProfile(who), khamNoi, d == null ? null : d.id(), at(day, time), null, 200_000L);
+        return new Book(selfProfile(who), khamNoi, d == null ? null : d.id(), at(day, time), null, 200_000L, null);
     }
 
     Ticket book(Actor who, World.Doctor d, LocalDate day, String time) { return booking.book(who, request(who, d, day, time), Ids.next()); }
@@ -173,6 +194,13 @@ final class World {
     String walkInProfile(String name, int years) {
         return patients.register(desk, new DeskPatient(new PatientForm(name, MONDAY.minusYears(years), Gender.OTHER, "0977" + String.format("%06d", Math.abs(name.hashCode()) % 1_000_000),
             null, null, years < 18 ? "Người nhà" : null), true, true, true)).id();
+    }
+
+    /** Tiếp đón ngay như khách vãng lai rồi đưa vào phòng khám; trả về lịch hẹn. */
+    String inRoom(Doctor d, String patientId, String serviceId, Double weight, String companion) {
+        var q = reception.walkIn(desk, new WalkIn(patientId, serviceId, d.id(), null, new CheckIn(null, null, weight, companion, null), true), Ids.next());
+        reception.start(d.actor(), reception.callNext(d.actor()).id());
+        return q.appointmentId();
     }
 
     void rules(java.util.function.UnaryOperator<ClinicSettings.Rules> change) {

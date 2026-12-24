@@ -12,8 +12,9 @@ import vn.songtu.clinic.domain.booking.AppointmentStatus;
 public interface BookingUseCases {
 
     /** @param doctorId null là “bác sĩ nào cũng được”
-     *  @param expectedPrice giá khách đã thấy (QT-27) */
-    record Book(String patientId, String serviceId, String doctorId, Instant startAt, String reason, Long expectedPrice) { }
+     *  @param expectedPrice giá khách đã thấy (QT-27)
+     *  @param followUpId đề nghị tái khám dẫn tới lịch này, có thể null */
+    record Book(String patientId, String serviceId, String doctorId, Instant startAt, String reason, Long expectedPrice, String followUpId) { }
 
     record Reschedule(String doctorId, Instant startAt, Long expectedPrice) { }
 
