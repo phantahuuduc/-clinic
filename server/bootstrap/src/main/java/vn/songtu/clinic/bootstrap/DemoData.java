@@ -73,6 +73,8 @@ class DemoData implements ApplicationRunner {
 
     private static final Logger LOG = LoggerFactory.getLogger(DemoData.class);
     private static final int DAYS_BACK = 14;
+    private static final int PEOPLE = 96;
+    private static final int PARENTS = 40;
     private static final LocalTime NOW = LocalTime.of(9, 20);
 
     private record Doctor(String id, Actor actor, String room, String service, long price, List<LocalTime> starts) { }
@@ -241,20 +243,24 @@ class DemoData implements ApplicationRunner {
         return new Actor(id, role, "10.0.0.10");
     }
 
-    private static final String[] CHILDREN = {"Võ Bảo Long", "Lê Huỳnh An Nhiên", "Đặng Bảo Ngọc", "Lý Gia Hân", "Bùi Minh Quân", "Phan Khánh An", "Tạ Phúc Nguyên", "Mai Tường Vy"};
-
+    /** Người đầu tiên là tài khoản bệnh nhân để thử tay; những người sau ghép từ các phần tên. */
     private List<Person> people(String hash) {
-        String[] names = {"Nguyễn Thu Hà", "Võ Hữu Phước", "Huỳnh Mai Trâm", "Đặng Văn Lộc", "Lý Thị Cúc", "Bùi Đình Khang", "Phan Ngọc Yến", "Tạ Quang Huy", "Mai Thanh Thảo", "Hồ Văn Tâm",
-            "Dương Khánh Linh", "Châu Nhật Minh", "Lâm Bích Phượng", "Trương Công Đạt", "Đoàn Hải Yến", "Cao Xuân Trường", "Tô Minh Nguyệt", "Hà Tuấn Kiệt", "Quách Mỹ Duyên", "Lương Chí Bền"};
+        String[] family = {"Võ", "Huỳnh", "Đặng", "Lý", "Bùi", "Phan", "Tạ", "Mai", "Hồ", "Dương", "Châu", "Lâm", "Trương"};
+        String[] men = {"Hữu Phước", "Văn Lộc", "Đình Khang", "Quang Huy", "Nhật Minh", "Công Đạt", "Xuân Trường"};
+        String[] women = {"Mai Trâm", "Thị Cúc", "Ngọc Yến", "Thanh Thảo", "Khánh Linh", "Bích Phượng", "Hải Yến"};
+        String[] small = {"Bảo Long", "An Nhiên", "Bảo Ngọc", "Gia Hân", "Minh Quân", "Khánh An", "Phúc Nguyên", "Tường Vy", "Gia Bảo", "Tuệ Lâm", "Đăng Khoa"};
         List<Person> out = new ArrayList<>();
-        for (int i = 0; i < names.length; i++) {
-            String phone = "09055501" + String.format("%02d", 11 + i + (i > 0 ? 1 : 0));
-            Actor actor = user(i == 0 ? "thuha@songtu.example" : "khach" + String.format("%02d", i) + "@songtu.example", phone, names[i], Role.PATIENT, hash);
-            var self = patients.createSelf(actor, new PatientForm(names[i], LocalDate.of(1955 + (i * 13 + 37) % 50, 1 + i % 12, 3 + i), i % 2 == 0 ? Gender.FEMALE : Gender.MALE, phone,
+        for (int i = 0; i <= PEOPLE; i++) {
+            boolean woman = i % 2 == 0;
+            String last = family[i * 5 % family.length];
+            String name = i == 0 ? "Nguyễn Thu Hà" : last + " " + (woman ? women : men)[(i / 2 + i / family.length) % 7];
+            String phone = "0905550" + String.format("%03d", 111 + i + (i > 0 ? 1 : 0));
+            Actor actor = user(i == 0 ? "thuha@songtu.example" : "khach" + String.format("%02d", i) + "@songtu.example", phone, name, Role.PATIENT, hash);
+            var self = patients.createSelf(actor, new PatientForm(name, LocalDate.of(1955 + (i * 13 + 37) % 50, 1 + i % 12, 1 + i % 28), woman ? Gender.FEMALE : Gender.MALE, phone,
                 "0791" + String.format("%08d", 90_004_471 + i * 137), null, null));
-            String child = i == 0 || i > CHILDREN.length ? null : patients.add(actor, new AddProfile(new PatientForm(CHILDREN[i - 1], VnTime.date(clock.instant()).minusMonths(14 + i * 11L),
-                i % 2 == 0 ? Gender.FEMALE : Gender.MALE, null, null, null, names[i]), Relation.CHILD, true, i > 6, false)).id();
-            out.add(new Person(actor, names[i], self.id(), child));
+            String child = i == 0 || i > PARENTS ? null : patients.add(actor, new AddProfile(new PatientForm((woman ? family[(i + 3) % family.length] : last) + " " + small[i % small.length],
+                VnTime.date(clock.instant()).minusMonths(14 + i * 23L % 150), i % 4 < 2 ? Gender.FEMALE : Gender.MALE, null, null, null, name), Relation.CHILD, true, true, false)).id();
+            out.add(new Person(actor, name, self.id(), child));
         }
         return out;
     }
@@ -265,10 +271,10 @@ class DemoData implements ApplicationRunner {
         at(day, LocalTime.of(7, 15));
         billing.openShift(desk, 1_000_000);
         // Một khách gọi hủy, thỉnh thoảng một khách không đến.
-        Person cancels = people.get(turn % 18 + 1);
+        Person cancels = people.get(turn % PEOPLE + 1);
         var cancelled = booking.bookByPhone(desk, book(cancels.self(), doctors.get(4), day, LocalTime.of(16, 50)), Ids.next());
         booking.cancel(desk, cancelled.id(), "Khách bận việc đột xuất", true);
-        if (day.getDayOfWeek().getValue() % 2 == 0) booking.bookByPhone(desk, book(people.get(19).self(), doctors.get(5), day, LocalTime.of(16, 30)), Ids.next());
+        if (day.getDayOfWeek().getValue() % 2 == 0) booking.bookByPhone(desk, book(people.get(PEOPLE).self(), doctors.get(5), day, LocalTime.of(16, 30)), Ids.next());
 
         for (LocalTime block : List.of(LocalTime.of(7, 30), LocalTime.of(13, 30), LocalTime.of(17, 30))) {
             int minute = 0;
@@ -304,7 +310,7 @@ class DemoData implements ApplicationRunner {
 
     private boolean isPaediatric(Doctor d) { return d.room().equals(roomOf(1)); }
 
-    private Person pickFor(Doctor d, List<Person> people, int turn) { return people.get(turn % (isPaediatric(d) ? CHILDREN.length : people.size() - 2) + 1); }
+    private Person pickFor(Doctor d, List<Person> people, int turn) { return people.get(turn % (isPaediatric(d) ? PARENTS : PEOPLE - 2) + 1); }
 
     private void finish(Doctor d, String appointment, boolean mother, int turn) {
         Complaint c = mother ? new Complaint("Nhức đầu buổi sáng, quên thuốc vài ngày", "Tăng huyết áp nguyên phát", "I10", "Đo huyết áp mỗi sáng, ăn nhạt.", "Amlodipin 5 mg", 1, 0, 14, "Uống sau ăn sáng") : complaint(d, turn);
@@ -364,21 +370,23 @@ class DemoData implements ApplicationRunner {
         Doctor an = doctors.get(2);
         booking.book(ha.actor(), book(khoi, an, today, LocalTime.of(10, 50)), Ids.next());
         booking.book(ha.actor(), book(ha.self(), doctors.get(4), nextWorkday(today.plusDays(2)), LocalTime.of(14, 10)), Ids.next());
-        booking.book(people.get(12).actor(), book(people.get(12).self(), doctors.get(0), today, LocalTime.of(10, 10)), Ids.next());
-        booking.book(people.get(13).actor(), book(people.get(13).self(), doctors.get(4), today, LocalTime.of(10, 30)), Ids.next());
-        booking.book(people.get(14).actor(), book(people.get(14).self(), doctors.get(5), today, LocalTime.of(13, 50)), Ids.next());
+        booking.book(people.get(82).actor(), book(people.get(82).self(), doctors.get(0), today, LocalTime.of(10, 10)), Ids.next());
+        booking.book(people.get(83).actor(), book(people.get(83).self(), doctors.get(4), today, LocalTime.of(10, 30)), Ids.next());
+        booking.book(people.get(84).actor(), book(people.get(84).self(), doctors.get(5), today, LocalTime.of(13, 50)), Ids.next());
 
         List<Doctor> working = doctors.stream().filter(d -> d.starts().contains(LocalTime.of(7, 30))).toList();
-        int person = 1, minute = 35;
+        int[] nextAdult = {60}, nextParent = {20};
+        java.util.function.Function<Doctor, Person> next = d -> people.get(isPaediatric(d) ? nextParent[0]++ : nextAdult[0]++);
+        int minute = 35;
         for (Doctor d : working) {
             at(today, LocalTime.of(7, 0).plusMinutes(minute += 9));
-            visit(d, people.get(person++), null, turn + person);
+            visit(d, next.apply(d), null, turn++);
         }
         // Hai ca đã khám xong nhưng chưa ra quầy trả tiền, một phiếu xin giảm.
         for (int i = 0; i < 2; i++) {
             Doctor d = working.get(i);
             at(today, LocalTime.of(8, 30 + i * 6));
-            var q = walkIn(d, people.get(person++));
+            var q = walkIn(d, next.apply(d));
             reception.start(d.actor(), reception.callNext(d.actor()).id());
             finish(d, q, false, 3 + i * 4);
             if (i == 1) billing.request(desk, billing.invoiceOfAppointment(desk, q).invoice().id(), RequestKind.DISCOUNT, 20_000, "Con của nhân viên phòng khám");
@@ -388,7 +396,7 @@ class DemoData implements ApplicationRunner {
             for (int i = 0; i < working.size(); i++) {
                 if (round == 2 && i > 1) continue;
                 at(today, LocalTime.of(8, 45).plusMinutes(round * 9L + i * 2L));
-                walkIn(working.get(i), isPaediatric(working.get(i)) ? people.get(6 + round) : people.get(person < people.size() ? person++ : 1));
+                walkIn(working.get(i), next.apply(working.get(i)));
             }
             if (round == 0) for (Doctor d : working) reception.start(d.actor(), reception.callNext(d.actor()).id());
         }

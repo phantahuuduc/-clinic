@@ -8,7 +8,7 @@ const PATIENT: [string, string][] = [['/', 'Trang chủ'], ['/bac-si', 'Bác sĩ
 export const NAV: Record<Role | 'GUEST', [string, string][]> = {
   GUEST: PATIENT.slice(0, 3),
   PATIENT,
-  RECEPTIONIST: PATIENT.slice(0, 1),
-  DOCTOR: PATIENT.slice(0, 1),
-  ADMIN: PATIENT.slice(0, 1),
+  RECEPTIONIST: [['/quay', 'Tiếp đón'], ['/lich-kham', 'Lịch khám'], ['/dat-ho', 'Đặt hộ'], ['/thu-phi', 'Thu phí']],
+  DOCTOR: [['/kham', 'Phòng khám'], ['/ca-truc', 'Ca trực'], ['/luot-kham', 'Lượt khám']],
+  ADMIN: [['/bao-cao', 'Báo cáo'], ['/duyet', 'Duyệt'], ['/ca-truc', 'Ca trực'], ['/lich-kham', 'Lịch khám'], ['/danh-muc', 'Danh mục'], ['/nhan-su', 'Nhân sự'], ['/quy-dinh', 'Quy định'], ['/nhat-ky', 'Nhật ký']],
 };
