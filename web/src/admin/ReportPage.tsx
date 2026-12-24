@@ -26,6 +26,8 @@ export function ReportPage() {
   const query = { from, to, by };
   const revenue = useQuery({ queryKey: ['report-revenue', query], queryFn: () => report.revenue(query), enabled: admin, placeholderData: (old) => old });
   const visits = useQuery({ queryKey: ['report-visits', query], queryFn: () => (admin ? report.visits(query) : report.doctorVisits(query)), placeholderData: (old) => old });
+  // Số của khoảng cũ vẫn nằm đó trong lúc tải: làm mờ để không ai đọc nhầm sang khoảng mới.
+  const busy = revenue.isPlaceholderData || visits.isPlaceholderData || revenue.isLoading || visits.isLoading;
   return (
     <div className="page">
       <Head title={admin ? 'Báo cáo' : 'Lượt khám của tôi'} note={`${dmy(from)} đến ${dmy(to)}`} />
@@ -34,6 +36,7 @@ export function ReportPage() {
         {preset === 'custom' && <><TextField label="Từ ngày" type="date" value={from} max={to} onText={(v) => { if (v) setRange([v, to]); }} /><TextField label="Đến ngày" type="date" value={to} min={from} onText={(v) => { if (v) setRange([from, v]); }} /></>}
         <Segment label="Gộp theo" value={by} options={[['DAY', 'Ngày'], ['WEEK', 'Tuần'], ['MONTH', 'Tháng']]} onPick={setBy} />
       </div>
+      <div className={busy ? 'stale' : undefined} aria-busy={busy}>
       {admin && <Loaded query={revenue}>{(r) => (
         <>
           <div className="figs">
@@ -69,6 +72,7 @@ export function ReportPage() {
           {admin && <section className="box"><h2 className="h3">Lượt khám theo bác sĩ</h2><VisitTable head="Bác sĩ" rows={v.doctors} /></section>}
         </>
       )}</Loaded>
+      </div>
     </div>
   );
 }

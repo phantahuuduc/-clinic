@@ -4,12 +4,15 @@ import { money, signIn, toast } from './helpers';
 test('Một lượt khám trọn vẹn: tiếp đón, khám, chỉ định, kê đơn, thu kết hợp, bệnh nhân xem kết quả và đánh giá, báo cáo khớp', async ({ browser }) => {
   const [desk, doctor, admin, patient] = await Promise.all(['letan', 'bs.diep', 'chu', 'thuha'].map((a) => signIn(browser, a)));
 
-  const net = admin!.locator('.figs b').first();
-  await admin!.goto('/bao-cao');
-  await admin!.getByRole('button', { name: '7 ngày' }).click();
-  await expect(net).not.toHaveText('0đ');
-  await admin!.waitForLoadState('networkidle');
-  const before = money(await net.innerText());
+  const netOfWeek = async () => {
+    await admin!.goto('/bao-cao');
+    await admin!.getByRole('button', { name: '7 ngày' }).click();
+    await expect(admin!.locator('[aria-busy=true]')).toHaveCount(0);
+    await expect(admin!.getByRole('button', { name: '7 ngày' })).toHaveAttribute('aria-pressed', 'true');
+    return money(await admin!.locator('.figs b').first().innerText());
+  };
+  const before = await netOfWeek();
+  expect(before).toBeGreaterThan(0);
 
   // Quầy: khách đã có hồ sơ, đến không hẹn, khám da liễu.
   await desk!.getByRole('button', { name: 'Nhận khách vãng lai' }).click();
@@ -86,7 +89,5 @@ test('Một lượt khám trọn vẹn: tiếp đón, khám, chỉ định, kê 
   await toast(patient!, 'Cảm ơn bạn đã đánh giá');
 
   // Báo cáo tăng đúng 400.000đ.
-  await admin!.reload();
-  await admin!.getByRole('button', { name: '7 ngày' }).click();
-  await expect.poll(async () => money(await net.innerText())).toBe(before + 400_000);
+  expect(await netOfWeek()).toBe(before + 400_000);
 });
