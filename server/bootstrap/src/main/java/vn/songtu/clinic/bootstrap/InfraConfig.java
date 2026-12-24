@@ -38,7 +38,7 @@ class InfraConfig {
     RateLimiter rateLimiter(Clock clock) { return new MemoryRateLimiter(clock); }
 
     @Bean
-    MailSender mailSender(ClinicProperties p, ObjectProvider<JavaMailSender> smtp) {
+    MailSender clinicMail(ClinicProperties p, ObjectProvider<JavaMailSender> smtp) {
         return "log".equals(p.mail().mode()) ? new LogMailSender() : new SmtpMailSender(smtp.getObject(), p.mail().from());
     }
 }
