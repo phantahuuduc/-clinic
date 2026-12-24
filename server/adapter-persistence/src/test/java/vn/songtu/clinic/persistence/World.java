@@ -24,6 +24,7 @@ import vn.songtu.clinic.application.catalog.CatalogService;
 import vn.songtu.clinic.application.catalog.in.CatalogUseCases.SaveStaff;
 import vn.songtu.clinic.application.catalog.in.CatalogViews.*;
 import vn.songtu.clinic.application.clinical.ClinicalService;
+import vn.songtu.clinic.application.clinical.in.ClinicalViews.Notes;
 import vn.songtu.clinic.application.clinical.out.FileStore;
 import vn.songtu.clinic.application.clinical.out.LinkSigner;
 import vn.songtu.clinic.application.clinical.out.PrescriptionPrinter;
@@ -41,6 +42,8 @@ import vn.songtu.clinic.application.patient.in.PatientUseCases.DeskPatient;
 import vn.songtu.clinic.application.reception.ReceptionService;
 import vn.songtu.clinic.application.reception.in.ReceptionUseCases.CheckIn;
 import vn.songtu.clinic.application.reception.in.ReceptionUseCases.WalkIn;
+import vn.songtu.clinic.application.report.ReportService;
+import vn.songtu.clinic.application.review.ReviewService;
 import vn.songtu.clinic.application.schedule.ScheduleService;
 import vn.songtu.clinic.application.schedule.in.ScheduleUseCases.CreateShifts;
 import vn.songtu.clinic.application.shared.Actor;
@@ -159,6 +162,9 @@ final class World {
     final BookingService booking = new BookingService(appointments, appointments, patientStore, catalogStore, shiftStore, shared, bookingMails, reception::position, encounters,
         (k, n, win) -> { }, shared, TestDb.TX, clock);
 
+    final ReviewService reviews = new ReviewService(new JdbcReviews(db), appointments, shared, TestDb.TX, clock);
+    final ReportService reports = new ReportService(new JdbcReports(db));
+
     // Danh mục nhỏ: hai chuyên khoa, hai phòng, ba dịch vụ.
     final Actor admin = user(Role.ADMIN, "Chủ phòng khám");
     final Actor desk = user(Role.RECEPTIONIST, "Lê Thảo");
@@ -207,6 +213,15 @@ final class World {
         var q = reception.walkIn(desk, new WalkIn(patientId, serviceId, d.id(), null, new CheckIn(null, null, weight, companion, null), true), Ids.next());
         reception.start(d.actor(), reception.callNext(d.actor()).id());
         return q.appointmentId();
+    }
+
+    /** Khám xong một lượt với khám nội 200.000đ; trả về lịch hẹn. */
+    String finished(Doctor d, String patientId) {
+        String a = inRoom(d, patientId, khamNoi, null, null);
+        var e = clinical.byAppointment(d.actor(), a);
+        e = clinical.saveNotes(d.actor(), e.id(), e.version(), new Notes(null, null, null, "Khỏe", null, null, null, null));
+        clinical.complete(d.actor(), e.id(), e.version());
+        return a;
     }
 
     void rules(java.util.function.UnaryOperator<ClinicSettings.Rules> change) {

@@ -36,6 +36,12 @@ import vn.songtu.clinic.application.patient.out.PatientActivity;
 import vn.songtu.clinic.application.patient.out.PatientStore;
 import vn.songtu.clinic.application.reception.ReceptionService;
 import vn.songtu.clinic.application.reception.out.TicketStore;
+import vn.songtu.clinic.application.report.ReportService;
+import vn.songtu.clinic.application.report.in.ReportUseCases;
+import vn.songtu.clinic.application.report.out.ReportStore;
+import vn.songtu.clinic.application.review.ReviewService;
+import vn.songtu.clinic.application.review.in.ReviewUseCases;
+import vn.songtu.clinic.application.review.out.ReviewStore;
 import vn.songtu.clinic.application.schedule.ScheduleService;
 import vn.songtu.clinic.application.schedule.in.ScheduleUseCases;
 import vn.songtu.clinic.application.schedule.out.ShiftAppointments;
@@ -101,6 +107,14 @@ class UseCaseConfig {
                                   ReceiptPrinter printer, Counters counters, AuditTrail audit, UnitOfWork tx, Clock clock) {
         return new BillingService(store, appointments, encounters, keys, settings, printer, counters, audit, tx, clock);
     }
+
+    @Bean
+    ReviewUseCases reviewUseCases(ReviewStore store, AppointmentStore appointments, AuditTrail audit, UnitOfWork tx, Clock clock) {
+        return new ReviewService(store, appointments, audit, tx, clock);
+    }
+
+    @Bean
+    ReportUseCases reportUseCases(ReportStore store) { return new ReportService(store); }
 
     @Bean
     ClinicalService clinicalService(EncounterStore store, AppointmentStore appointments, TicketStore tickets, PatientStore patients, PatientService patientService,

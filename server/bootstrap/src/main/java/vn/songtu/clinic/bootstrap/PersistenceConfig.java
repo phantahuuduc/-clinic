@@ -13,6 +13,8 @@ import vn.songtu.clinic.application.identity.out.UserStore;
 import vn.songtu.clinic.application.notification.out.Outbox;
 import vn.songtu.clinic.application.patient.out.PatientStore;
 import vn.songtu.clinic.application.reception.out.TicketStore;
+import vn.songtu.clinic.application.report.out.ReportStore;
+import vn.songtu.clinic.application.review.out.ReviewStore;
 import vn.songtu.clinic.application.schedule.out.ShiftStore;
 import vn.songtu.clinic.application.shared.out.UnitOfWork;
 import vn.songtu.clinic.persistence.Db;
@@ -23,6 +25,8 @@ import vn.songtu.clinic.persistence.JdbcIdentity;
 import vn.songtu.clinic.persistence.JdbcInvoices;
 import vn.songtu.clinic.persistence.JdbcOutbox;
 import vn.songtu.clinic.persistence.JdbcPatients;
+import vn.songtu.clinic.persistence.JdbcReports;
+import vn.songtu.clinic.persistence.JdbcReviews;
 import vn.songtu.clinic.persistence.JdbcShared;
 import vn.songtu.clinic.persistence.JdbcShifts;
 import vn.songtu.clinic.persistence.JdbcTickets;
@@ -72,6 +76,12 @@ class PersistenceConfig {
 
     @Bean
     InvoiceStore invoices(Db db) { return new JdbcInvoices(db); }
+
+    @Bean
+    ReviewStore reviews(Db db) { return new JdbcReviews(db); }
+
+    @Bean
+    ReportStore reports(Db db) { return new JdbcReports(db); }
 
     @Bean
     Outbox outbox(Db db) { return new JdbcOutbox(db); }

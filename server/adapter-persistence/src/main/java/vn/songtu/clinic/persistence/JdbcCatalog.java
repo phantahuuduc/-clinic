@@ -20,6 +20,7 @@ public final class JdbcCatalog implements CatalogStore {
     private record ServiceRow(String id, String specialtyId, String specialtyName, String name, String description, ServiceKind kind, long price, int durationMin, boolean hidden) { }
     private record Item(String packageId, String serviceId) { }
     private record DoctorRow(String id, String fullName, String title, String specialtyId, String specialtyName, String bio, int practisingSince) { }
+    private record Rating(String doctorId, Double average, int total) { }
     private record Offer(String doctorId, String serviceId, String name, long price, int durationMin) { }
     private record StaffRow(String id, String fullName, String email, String phone, Role role, User.Status status, String doctorId, String specialtyId,
                             String title, String licenseNo, String bio, Integer practisingSince) { }
@@ -125,10 +126,14 @@ public final class JdbcCatalog implements CatalogStore {
         Map<String, List<OfferedService>> offers = db.sql(OFFER + " WHERE ds.doctor_id IN (:ids) ORDER BY s.kind, price").p("ids", rows.stream().map(DoctorRow::id).toList())
             .list(Offer.class).stream().collect(Collectors.groupingBy(Offer::doctorId,
                 Collectors.mapping(o -> new OfferedService(o.serviceId(), o.name(), o.price(), o.durationMin()), Collectors.toList())));
+        // QT-21: đánh giá bị ẩn nội dung vẫn tính điểm.
+        Map<String, Rating> ratings = db.sql("SELECT doctor_id, ROUND(AVG(stars), 1) AS average, COUNT(*) AS total FROM reviews WHERE doctor_id IN (:ids) GROUP BY doctor_id")
+            .p("ids", rows.stream().map(DoctorRow::id).toList()).list(Rating.class).stream().collect(Collectors.toMap(Rating::doctorId, r -> r));
         List<DoctorCard> out = new ArrayList<>();
         for (DoctorRow r : rows) {
+            Rating rating = ratings.getOrDefault(r.id(), new Rating(r.id(), null, 0));
             out.add(new DoctorCard(r.id(), r.fullName(), r.title(), r.specialtyId(), r.specialtyName(), r.bio(), Math.max(0, year - r.practisingSince()),
-                offers.getOrDefault(r.id(), List.of()), null, 0));
+                offers.getOrDefault(r.id(), List.of()), rating.average(), rating.total()));
         }
         return out;
     }
