@@ -143,6 +143,7 @@ class AccountIT {
     @Test
     @DisplayName("TK-05: chủ phòng khám đầu tiên chỉ được tạo một lần")
     void firstAdmin() {
+        w.db.sql("DELETE FROM users WHERE role = 'ADMIN'").update();
         w.accounts.ensureFirstAdmin("chu@songtu.test", "matkhau1", "Chủ");
         w.accounts.ensureFirstAdmin("khac@songtu.test", "matkhau1", "Khác");
         assertEquals(1, w.count("SELECT COUNT(*) FROM users WHERE role = 'ADMIN'"));

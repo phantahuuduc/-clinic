@@ -5,17 +5,21 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.PlatformTransactionManager;
+import vn.songtu.clinic.application.catalog.out.CatalogStore;
 import vn.songtu.clinic.application.identity.out.CodeStore;
 import vn.songtu.clinic.application.identity.out.RefreshTokenStore;
 import vn.songtu.clinic.application.identity.out.UserStore;
 import vn.songtu.clinic.application.notification.out.Outbox;
 import vn.songtu.clinic.application.patient.out.PatientStore;
+import vn.songtu.clinic.application.schedule.out.ShiftStore;
 import vn.songtu.clinic.application.shared.out.UnitOfWork;
 import vn.songtu.clinic.persistence.Db;
+import vn.songtu.clinic.persistence.JdbcCatalog;
 import vn.songtu.clinic.persistence.JdbcIdentity;
 import vn.songtu.clinic.persistence.JdbcOutbox;
 import vn.songtu.clinic.persistence.JdbcPatients;
 import vn.songtu.clinic.persistence.JdbcShared;
+import vn.songtu.clinic.persistence.JdbcShifts;
 import vn.songtu.clinic.persistence.JdbcUnitOfWork;
 
 @Configuration
@@ -42,6 +46,12 @@ class PersistenceConfig {
 
     @Bean
     PatientStore patients(Db db) { return new JdbcPatients(db); }
+
+    @Bean
+    CatalogStore catalog(Db db) { return new JdbcCatalog(db); }
+
+    @Bean
+    ShiftStore shifts(Db db) { return new JdbcShifts(db); }
 
     @Bean
     Outbox outbox(Db db) { return new JdbcOutbox(db); }

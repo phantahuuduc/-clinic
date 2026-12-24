@@ -42,7 +42,10 @@ class SecurityConfig implements WebMvcConfigurer {
             .authorizeHttpRequests(a -> a
                 .requestMatchers("/actuator/health", "/actuator/health/**", "/error").permitAll()
                 .requestMatchers(HttpMethod.POST, V1 + "/auth/**").permitAll()
+                .requestMatchers(HttpMethod.GET, V1 + "/clinic", V1 + "/specialties", V1 + "/services", V1 + "/doctors", V1 + "/doctors/*",
+                    V1 + "/availability", V1 + "/holidays").permitAll()
                 .requestMatchers(V1 + "/account/**").authenticated()
+                .requestMatchers(V1 + "/staff/**").hasAnyRole("ADMIN", "RECEPTIONIST", "DOCTOR")
                 .requestMatchers(V1 + "/me/**").hasRole("PATIENT")
                 .requestMatchers(V1 + "/desk/**").hasAnyRole("RECEPTIONIST", "ADMIN")
                 .requestMatchers(V1 + "/doctor/**").hasRole("DOCTOR")
