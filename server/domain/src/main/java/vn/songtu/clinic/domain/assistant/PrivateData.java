@@ -9,7 +9,7 @@ public final class PrivateData {
     private static final Pattern EMAIL = Pattern.compile("[\\w.%+-]+@[\\w-]+(\\.[\\w-]+)+");
     private static final Pattern PHONE = Pattern.compile("(?<!\\d)(\\+?84|0)([ .-]?\\d){9}(?!\\d)");
     private static final Pattern IDENTITY = Pattern.compile("(?<!\\d)(\\d{12}|\\d{9})(?!\\d)");
-    private static final Pattern CODE = Pattern.compile("(?i)(?<!\\w)(ST-[A-Z0-9]{4,}|BN\\d{4,}|DT-\\d{4}-\\d+|PT\\d{6,})(?!\\w)");
+    private static final Pattern CODE = Pattern.compile("(?i)(?<!\\w)((?:PK|ST)-[A-Z0-9]{4,}|BN\\d{4,}|DT-\\d{4}-\\d+|PT\\d{6,})(?!\\w)");
 
     private PrivateData() { }
 

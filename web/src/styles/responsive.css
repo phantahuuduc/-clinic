@@ -49,15 +49,9 @@
   .quick {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .quick img {
-    aspect-ratio: 16/8;
-  }
-  .si {
-    grid-template-columns: 1fr auto;
-  }
-  .si .times {
-    grid-column: 1/-1;
-    grid-row: 2;
+  .stops button {
+    padding: 0 10px;
+    font-size: 13.5px;
   }
 }
 @media (max-width: 1000px) {
@@ -65,15 +59,10 @@
   .bk,
   .apw,
   .two,
-  .two.ev,
   .tkb,
-  .sp4,
+  .sr,
   .dcs {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .ev h2,
-  .ev .lead {
-    min-height: 0;
   }
   .tk {
     position: relative;
@@ -94,7 +83,8 @@
     grid-column: 1/-1;
   }
   .sl {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
   }
   .figs {
     grid-template-columns: 1fr 1fr;
@@ -127,27 +117,29 @@
     height: 56svh;
     min-height: 300px;
     z-index: 3;
+    border-width: 0 0 10px;
+    border-radius: 0 0 0 110px;
   }
+  .floor {
+    display: none;
+  }
+
   .pn {
     min-height: 62svh;
     align-items: flex-start;
     padding: 28px max(4vw, 16px) 60px;
   }
   .pn h1 {
-    font-size: clamp(31px, 5.4vw, 46px);
+    font-size: clamp(39px, 8vw, 60px);
   }
   .pn p {
     font-size: 17px;
     margin-top: 12px;
   }
-  .fx {
-    margin-top: 26px;
-  }
   .stops {
-    padding: 34px 14px 10px;
-  }
-  .stops button {
-    font-size: 13px;
+    right: 12px;
+    top: 12px;
+    left: auto;
   }
   body.patient .top {
     position: relative;
@@ -159,9 +151,12 @@
   }
   .patient .top {
     padding-bottom: 8px;
+    flex-wrap: nowrap;
+    gap: 12px;
   }
   .logo {
-    font-size: 16px;
+    font-size: clamp(16px, 5vw, 20px);
+    gap: 8px;
   }
   .patient .tabs {
     display: grid;
@@ -181,15 +176,15 @@
     font-weight: 560;
     color: var(--mute);
     text-decoration: none;
-    border-top: 2px solid transparent;
+    border-top: 4px solid transparent;
     margin-top: -1px;
   }
   .tabs a[aria-current] {
     color: var(--link);
-    border-color: var(--link);
+    border-color: var(--sun);
   }
   .patient .foot {
-    padding-bottom: 96px;
+    padding-bottom: 72px;
   }
   .patient .toast {
     bottom: 72px;
@@ -197,45 +192,90 @@
   .stage {
     height: 48svh;
   }
+  /* Điện thoại: mỗi điểm dừng là một viên gạch nhỏ, chỉ điểm đang xem hiện tên */
   .stops button {
     font-size: 0;
-    min-height: 44px;
     padding: 0;
+    width: 34px;
+    position: relative;
+  }
+  .stops button:not([aria-current])::before {
+    content: '';
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: 10px;
+    height: 10px;
+    margin: -5px;
+    rotate: 45deg;
+    background: var(--line2);
   }
   .stops [aria-current] {
     font-size: 13.5px;
-    flex: 2.6;
-    padding-top: 7px;
-    white-space: nowrap;
+    width: auto;
+    padding: 0 12px;
   }
   .sl {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 14px;
   }
   .sl button {
-    padding: 11px 12px;
+    padding: 0;
+  }
+  .sl b {
+    font-size: 21px;
+    margin-top: 10px;
+  }
+  .sl [aria-pressed='true']::after {
+    display: none;
+  }
+  .sr {
+    margin-top: 24px;
   }
   .sr figure {
+    min-height: 0;
     aspect-ratio: 3/2;
   }
-  .si {
-    padding: 16px;
+  .dcs {
+    gap: 24px;
   }
   .dcs article {
-    grid-template-columns: 48px 1fr;
-    gap: 10px 14px;
+    grid-template-columns: 68px 1fr;
+    gap: 10px 16px;
+    align-items: start;
   }
   .dcs .av {
-    width: 48px;
-    height: 48px;
-    font-size: 16px;
+    width: 68px;
+    height: 68px;
   }
-  .dcs article .b {
+  .dcs article .tm {
     grid-column: 2;
     justify-self: start;
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
   }
-  .prep li {
-    grid-template-columns: 1fr;
-    gap: 2px;
+  .prep,
+  .cols2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fees {
+    padding-inline: 10px;
+  }
+  .stamp {
+    font-size: 15px;
+    right: 16px;
+    top: 20px;
+  }
+  .prop {
+    margin-top: 26px;
+  }
+  .patient .page > .ph::before {
+    left: 55%;
+    background-size: 64px;
+    opacity: 0.45;
+  }
+  .patient .page > .ph {
+    min-height: 104px;
   }
   .pf,
   .auth {
@@ -397,6 +437,18 @@
     animation: none !important;
     transition: none !important;
   }
+  .pr path {
+    stroke-dashoffset: 0;
+  }
+  .pp > div {
+    transform: none;
+  }
+  .pp em {
+    opacity: 1;
+  }
+  .pq i {
+    display: none;
+  }
 }
 @media print {
   body > *:not(dialog) {
@@ -430,8 +482,4 @@
 .two td:first-child:has(.tp) {
   white-space: nowrap;
 }
-@media (min-width: 901px) {
-  .stage .stops {
-    padding-bottom: calc(14px + 38px);
-  }
-}
+

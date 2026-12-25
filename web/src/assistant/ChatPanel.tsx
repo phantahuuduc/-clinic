@@ -1,9 +1,9 @@
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import { useClinic, useSession } from '@/api/queries';
+import { useSession } from '@/api/queries';
 import type { Card, Item, Role } from '@/api/schema';
 import { Avatar } from '@/ui/Bits';
-import { Twins } from './Twins';
+import { Mark } from '@/ui/tiles';
 import { ask, type Line, restart, say, useTalk } from './talk';
 
 const START: Record<Role | 'GUEST', string[]> = {
@@ -17,7 +17,6 @@ const START: Record<Role | 'GUEST', string[]> = {
 /** @param onAway gọi khi người dùng bấm sang trang khác, để màn hình nhỏ tự đóng khung chat */
 export function ChatPanel({ onClose, onAway }: { onClose: () => void; onAway: () => void }) {
   const { me } = useSession();
-  const { data: clinic } = useClinic();
   const talk = useTalk();
   const [text, setText] = useState('');
   const input = useRef<HTMLTextAreaElement>(null);
@@ -39,8 +38,8 @@ export function ChatPanel({ onClose, onAway }: { onClose: () => void; onAway: ()
   return (
     <section className="chat" role="dialog" aria-label="Trợ lý phòng khám" onKeyDown={(e) => { if (e.key === 'Escape') onClose(); }}>
       <div className="hd">
-        <Twins />
-        <div><h2>Trợ lý {clinic?.name.replace(/^Phòng khám /, '') ?? 'phòng khám'}</h2>{talk.lines.length === 0 && <p>{staff ? 'Tra nhanh số liệu, giờ trống' : 'Tìm giờ khám, giá, lịch hẹn'}</p>}</div>
+        <Mark />
+        <div><h2>Trợ lý phòng khám</h2>{talk.lines.length === 0 && <p>{staff ? 'Tra nhanh số liệu, giờ trống' : 'Tìm giờ khám, giá, lịch hẹn'}</p>}</div>
         {talk.lines.length > 0 && <button type="button" onClick={() => { restart(); input.current?.focus(); }}>Bắt đầu lại</button>}
         <button type="button" className="x" aria-label="Đóng trợ lý" onClick={onClose}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" /></svg></button>
       </div>
@@ -53,7 +52,7 @@ export function ChatPanel({ onClose, onAway }: { onClose: () => void; onAway: ()
           </div>
         )}
         {talk.lines.map((l) => <Said key={l.id} line={l} onAway={onAway} />)}
-        {talk.busy && <div className="wait" role="status"><Twins busy /><span>Đang tra cứu</span></div>}
+        {talk.busy && <div className="wait" role="status"><Mark busy /><span>Đang tra cứu</span></div>}
         {talk.error && <div className="note" role="alert">{talk.error} <button type="button" className="t" onClick={() => void ask()}>Gửi lại</button></div>}
         <div ref={end} />
       </div>
@@ -98,7 +97,7 @@ function Stub({ card, onAway }: { card: Card; onAway: () => void }) {
 function Row({ item: i, face, call, onAway }: { item: Item; face: boolean; call: boolean; onAway: () => void }) {
   return (
     <li>
-      {face && <Avatar name={i.title} />}
+      {face && <Avatar name={i.title.replace(/^\S*BS\S* /, '')} />}
       <div>
         {i.link && !call ? <Go to={i.link} onAway={onAway}>{i.title}</Go> : call ? <Go className="b call" to={i.link!} onAway={onAway}>{i.title}</Go> : <b>{i.title}</b>}
         {i.note && <p className="mute">{i.note}</p>}

@@ -58,7 +58,7 @@ class BookingIT {
     void book() {
         var t = w.book(ha, an, WED, "09:00");
         assertEquals(CONFIRMED, t.appointment().status());
-        assertTrue(t.appointment().code().matches("ST-[A-Z2-9]{6}"));
+        assertTrue(t.appointment().code().matches("PK-[A-Z2-9]{6}"));
         assertNotNull(t.qr());
         assertEquals(1, held());
         w.mails.dispatch();

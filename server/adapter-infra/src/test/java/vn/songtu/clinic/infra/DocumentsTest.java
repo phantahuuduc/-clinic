@@ -44,7 +44,7 @@ class DocumentsTest {
     @Test
     @DisplayName("TP-03: biên lai ghi rõ bản sao và không thay hóa đơn điện tử")
     void receipt() throws Exception {
-        var i = new InvoiceSummary("1", "PT27000012", InvoiceStatus.PAID, "2", "ST-ABC234", "3", "Trần Gia Bảo", "0905550118", "Đỗ Văn An", "Khám nhi", 520_000, 20_000, 500_000,
+        var i = new InvoiceSummary("1", "PT27000012", InvoiceStatus.PAID, "2", "PK-ABC234", "3", "Trần Gia Bảo", "0905550118", "Đỗ Văn An", "Khám nhi", 520_000, 20_000, 500_000,
             500_000, 100_000, Instant.now(), Instant.now());
         Instant at = Instant.parse("2027-01-04T03:15:00Z");
         byte[] pdf = new PdfReceiptPrinter().print(new vn.songtu.clinic.application.billing.out.ReceiptPrinter.Sheet(ClinicSettings.defaults().info(), "2027-000012", i,

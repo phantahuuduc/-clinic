@@ -47,7 +47,7 @@ export function openApp(path: string, role: Role | null = null) {
 }
 
 export const clinic: ClinicInfo = {
-  name: 'Phòng khám Song Tử', address: '128 Nguyễn Tri Phương', hotline: '02855500126', email: 'x@y.z', cancelHours: 2, minLeadHours: 2, maxAheadDays: 30, policyVersion: '1', now: NOW,
+  name: 'Phòng khám tư nhân', address: '128 Nguyễn Tri Phương', hotline: '02855500126', email: 'x@y.z', cancelHours: 2, minLeadHours: 2, maxAheadDays: 30, policyVersion: '1', now: NOW,
   openingHours: Object.fromEntries(['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'].map((d) => [d, { open: '07:30:00', close: '20:00:00' }])),
 };
 
@@ -61,7 +61,7 @@ export const profile: Profile = {
 };
 
 export const appointment: AppointmentView = {
-  id: 'a1', code: 'ST-ABC234', patientId: 'p1', patientCode: 'BN000001', patientName: 'Nguyễn Thu Hà', patientDob: '1990-05-20', patientPhone: '0905550111', doctorId: 'd1', doctorName: 'Lê Minh Châu',
+  id: 'a1', code: 'PK-ABC234', patientId: 'p1', patientCode: 'BN000001', patientName: 'Nguyễn Thu Hà', patientDob: '1990-05-20', patientPhone: '0905550111', doctorId: 'd1', doctorName: 'Lê Minh Châu',
   serviceId: 's1', serviceName: 'Khám nội', durationMin: 20, shiftId: 'sh1', roomCode: 'P1', roomName: 'Phòng khám 1', startAt: '2027-01-05T01:10:00Z', endAt: '2027-01-05T01:30:00Z',
   status: 'CONFIRMED', source: 'ONLINE', price: 200000, reason: null, confirmDeadline: null, rescheduleCount: 0, overbook: false, cancelBy: null, cancelReason: null, checkedInAt: null, delayMin: 0, shiftStatus: 'PUBLISHED',
 };

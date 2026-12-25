@@ -47,7 +47,7 @@ export function DeskPage() {
       <div className="desk">
         <div>
           <form className="find" onSubmit={(e: FormEvent) => { e.preventDefault(); if (text.trim()) void search.run(text); }}>
-            <div ref={input}><TextField label="Quét mã QR hoặc nhập mã hẹn, số điện thoại, tên" value={text} onText={setText} autoComplete="off" autoFocus placeholder="ST-… hoặc 0905…" /></div>
+            <div ref={input}><TextField label="Quét mã QR hoặc nhập mã hẹn, số điện thoại, tên" value={text} onText={setText} autoComplete="off" autoFocus placeholder="PK-… hoặc 0905…" /></div>
             <div className="row">
               {canScan() && <button type="button" className="b" onClick={() => setDialog('scan')}>Mở camera</button>}
               <button className="b p" disabled={search.busy}>Tìm lịch hẹn</button>

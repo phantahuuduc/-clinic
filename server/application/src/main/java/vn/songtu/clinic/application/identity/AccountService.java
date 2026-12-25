@@ -98,7 +98,7 @@ public final class AccountService implements AccountUseCases, AuthenticateUseCas
             users.savePending(new PendingRegistration(email, phone, hash, form.fullName(), form.dob(), form.gender(),
                 settings.load().info().policyVersion(), ip), clock.instant());
             codes.issue(Purpose.REGISTER, email, otp, clock.instant().plus(OTP_TTL));
-            mail("OTP", email, "Mã xác minh tài khoản Song Tử", "Mã xác minh của bạn là " + otp + ". Mã hết hạn sau 10 phút.\n\n"
+            mail("OTP", email, "Mã xác minh tài khoản phòng khám", "Mã xác minh của bạn là " + otp + ". Mã hết hạn sau 10 phút.\n\n"
                 + "Nếu bạn không đăng ký tài khoản, hãy bỏ qua thư này.");
         });
     }
@@ -187,7 +187,7 @@ public final class AccountService implements AccountUseCases, AuthenticateUseCas
         tx.run(() -> users.lockByLogin(email).filter(u -> u.status() == User.Status.ACTIVE).ifPresent(u -> {
             String token = Secrets.token();
             codes.issue(Purpose.RESET_PASSWORD, u.id(), token, clock.instant().plus(RESET_TTL));
-            mail("RESET", email, "Đặt lại mật khẩu Song Tử", "Mở liên kết sau trong 15 phút để đặt mật khẩu mới:\n"
+            mail("RESET", email, "Đặt lại mật khẩu tài khoản phòng khám", "Mở liên kết sau trong 15 phút để đặt mật khẩu mới:\n"
                 + webUrl + "/dat-mat-khau#" + token + "\n\nNếu bạn không yêu cầu, hãy bỏ qua thư này. Mật khẩu hiện tại vẫn dùng được.");
         }));
     }
@@ -196,7 +196,7 @@ public final class AccountService implements AccountUseCases, AuthenticateUseCas
     public void invite(User user) {
         String token = Secrets.token();
         codes.issue(Purpose.INVITE, user.id(), token, clock.instant().plus(INVITE_TTL));
-        mail("INVITE", user.email(), "Tài khoản nhân viên Song Tử", "Chào " + user.fullName() + ",\n\nMở liên kết sau trong 24 giờ để đặt mật khẩu:\n"
+        mail("INVITE", user.email(), "Tài khoản nhân viên phòng khám", "Chào " + user.fullName() + ",\n\nMở liên kết sau trong 24 giờ để đặt mật khẩu:\n"
             + webUrl + "/dat-mat-khau#" + token);
     }
 

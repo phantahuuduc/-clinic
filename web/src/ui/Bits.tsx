@@ -3,16 +3,11 @@ import type { ReactNode } from 'react';
 import type { AllergyStatus, AppointmentStatus } from '@/api/schema';
 import { APPOINTMENT, initials } from '@/lib/format';
 import { messageOf } from '@/lib/useAction';
+import { PersonTile } from './tiles';
 
-export const Logo = () => (
-  <svg viewBox="0 0 34 34" aria-hidden="true">
-    <rect x="3" y="3" width="13" height="28" rx="6.5" fill="#0f5f94" />
-    <rect x="18" y="3" width="13" height="28" rx="6.5" fill="#0f5f94" />
-    <path d="M9.5 17h15" stroke="#fff" strokeWidth="3.4" strokeLinecap="round" />
-  </svg>
-);
+export { Mark as Logo } from './tiles';
 
-export const Avatar = ({ name }: { name: string }) => <span className="av" aria-hidden="true">{initials(name)}</span>;
+export const Avatar = ({ name }: { name: string }) => <PersonTile name={name} letters={initials(name)} />;
 
 export const StatusTag = ({ status }: { status: AppointmentStatus }) => <span className={`st ${status}`}>{APPOINTMENT[status]}</span>;
 

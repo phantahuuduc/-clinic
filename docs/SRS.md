@@ -1,4 +1,4 @@
-# SRS – Hệ thống đặt lịch phòng khám Song Tử
+# SRS – Hệ thống đặt lịch phòng khám tư nhân
 
 Hệ thống phục vụ **một** phòng khám tư, không có chi nhánh, với bốn vai trò: Bệnh nhân, Lễ tân – Thu ngân, Bác sĩ và Chủ phòng khám. Phạm vi bám theo Master Plan 2026 (2 thành viên, 6 tuần). Tài liệu thiết kế đi kèm là SDS cùng tên.
 
