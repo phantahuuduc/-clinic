@@ -24,7 +24,7 @@ test('TD-01, TD-02: quét QR, đối chiếu, hỏi thông tin còn thiếu rồ
 test('TD-01: chưa tới giờ tiếp đón thì nói rõ lý do, không cho cấp số', async () => {
   serve({ ...base, 'GET /desk/lookup': [{ ...found, problemCode: 'TOO_EARLY', problem: 'Tiếp đón được từ 09:50.' }] });
   openApp('/quay', 'RECEPTIONIST');
-  await user.type(await screen.findByLabelText(/Quét mã QR/), 'ST-ABC234{Enter}');
+  await user.type(await screen.findByLabelText(/Quét mã QR/), 'PK-ABC234{Enter}');
   expect(await screen.findByText('Tiếp đón được từ 09:50.')).toBeVisible();
   expect(screen.queryByRole('button', { name: /cấp số/ })).toBeNull();
 });
@@ -32,6 +32,6 @@ test('TD-01: chưa tới giờ tiếp đón thì nói rõ lý do, không cho c�
 test('TD-01: không thấy lịch thì gợi ý nhận như khách vãng lai', async () => {
   serve({ ...base, 'GET /desk/lookup': new Refusal(404, 'NOT_FOUND', 'Không tìm thấy lịch hẹn.') });
   openApp('/quay', 'RECEPTIONIST');
-  await user.type(await screen.findByLabelText(/Quét mã QR/), 'ST-KHONG1{Enter}');
+  await user.type(await screen.findByLabelText(/Quét mã QR/), 'PK-KHONG1{Enter}');
   expect(await screen.findByRole('alert')).toHaveTextContent('nhận như khách vãng lai');
 });

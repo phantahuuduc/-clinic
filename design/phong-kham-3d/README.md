@@ -11,3 +11,5 @@ Nguồn của `web/public/model` và `web/public/img`. Chỉ cần chạy lại 
 | 5. Ảnh tĩnh | `python stills.py 72 hero desk wait room1` | `/tmp/s-*.png` |
 
 Toàn bộ nội thất dựng bằng mã trong `scene.py`, vân bề mặt sinh bằng mã trong `tex.py`, không dùng mô hình tải về.
+
+Chỉ đổi biển tên: thay `tex/brand.png` rồi chạy `python3 thay-bien.py`, không phải nướng lại ánh sáng. Sàn gạch bông do `web/src/home/walk3d.ts` lát lúc hiển thị.

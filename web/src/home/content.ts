@@ -7,10 +7,10 @@ export const STOPS = [
 ];
 
 export const PREPARE = [
-  ['Mang giấy tờ tùy thân', 'Đơn thuốc cần số định danh của người bệnh.'],
-  ['Mang đơn thuốc cũ', 'Nếu bạn từng khám nơi khác.'],
-  ['Nhịn ăn 8 giờ', 'Khi khám sức khỏe tổng quát hoặc đo đường huyết.'],
-  ['Trẻ dưới 6 tuổi', 'Người lớn đi cùng, nhớ cân nặng gần nhất của bé.'],
+  ['Giấy tờ tùy thân', 'Đơn thuốc cần số định danh của người bệnh.', 'M5 12h38v24H5zM12 20h9v9h-9zM26 20h11M26 25h11M26 30h6'],
+  ['Đơn thuốc cũ', 'Nếu bạn từng khám nơi khác.', 'M12 5h18l7 7v31H12zM30 5v7h7M18 21h13M18 27h13M18 33h7'],
+  ['Nhịn ăn 8 giờ', 'Khi khám sức khỏe tổng quát hoặc đo đường huyết.', 'M24 7a17 17 0 1 0 .1 0zM24 14v10l7 5'],
+  ['Cân nặng của bé', 'Trẻ dưới 6 tuổi cần người lớn đi cùng.', 'M8 12h32l4 28H4zM24 12a7 7 0 1 1 .1 0zM15 26a10 10 0 0 1 18 0M24 26l4-5'],
 ] as const;
 
 export const questions = (cancelHours: number): [string, string][] => [
@@ -20,17 +20,6 @@ export const questions = (cancelHours: number): [string, string][] => [
   ['Không đặt trước có khám được không?', 'Được, nếu bác sĩ còn giờ trống hoặc còn chỗ chèn trong ca. Khách chèn thêm đứng sau những người đang chờ.'],
   ['Ai xem được hồ sơ bệnh của tôi?', 'Bạn và bác sĩ đang khám cho bạn. Lễ tân chỉ thấy thông tin hành chính và cờ dị ứng. Chủ phòng khám muốn xem phải nhập lý do và bị ghi nhật ký.'],
 ];
-
-const plainName = (name: string) => name.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-
-const ICONS: [RegExp, string][] = [
-  [/nhi/, 'M12 4.5c0-1.5 2.5-1.8 2.5-.2M9 12v.01M15 12v.01M9 15.5c1.7 1.5 4.3 1.5 6 0M4 12.5a8 8 0 1 0 16 0a8 8 0 1 0-16 0'],
-  [/tai|mui|hong/, 'M7 9.5a5.5 5.5 0 1 1 10.500 2.2c-1 2.3-3 2.9-3.3 5.3-.3 2.2-1.6 3.7-3.6 3.7-2.1 0-3.500-1.6-3.500-3.6M10 10a2.500 2.500 0 1 1 4.200 1.8c-.9.9-1.7 1.2-1.7 2.6'],
-  [/da|lieu/, 'M3 8c3-2 6 2 9 0s6-2 9 0M3 13h18M3 18h18M8 7V3M16 7V3'],
-];
-const STETHOSCOPE = 'M6 3H4.500v5.500a4.500 4.500 0 0 0 9 0V3H12M9 13v2.500a5 5 0 0 0 10 0V13M16.800 10.800a2.200 2.200 0 1 0 4.400 0a2.200 2.200 0 1 0-4.400 0';
-
-export const specialtyIcon = (name: string) => ICONS.find(([test]) => test.test(plainName(name)))?.[1] ?? STETHOSCOPE;
 
 /** Có bốn ảnh phòng; phòng khám mở thêm chuyên khoa thì quay vòng. */
 export const roomPhoto = (index: number) => `/img/phong-${(index % 4) + 1}.webp`;

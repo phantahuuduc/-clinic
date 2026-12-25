@@ -27,7 +27,7 @@ test('LH-01: ba bước, gửi đúng giá đã thấy và khóa chống lặp, 
   const [sent] = api.sent('POST', '/me/appointments');
   expect(sent!.body).toMatchObject({ patientId: 'p1', serviceId: 's1', doctorId: 'd1', startAt: slot, reason: 'Đau đầu', expectedPrice: 200000 });
   expect(sent!.headers['Idempotency-Key']).toHaveLength(32);
-  expect(within(screen.getByRole('complementary', { name: 'Thẻ hẹn' })).getByText('ST-ABC234')).toBeVisible();
+  expect(within(screen.getByRole('complementary', { name: 'Thẻ hẹn' })).getByText('PK-ABC234')).toBeVisible();
 });
 
 test('QT-04: giờ vừa có người đặt thì tải lại lịch trống và mời chọn giờ khác', async () => {

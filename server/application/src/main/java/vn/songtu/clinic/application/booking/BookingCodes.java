@@ -10,7 +10,7 @@ public final class BookingCodes {
     private BookingCodes() { }
 
     public static String next() {
-        StringBuilder b = new StringBuilder("ST-");
+        StringBuilder b = new StringBuilder("PK-");
         for (int i = 0; i < 6; i++) b.append(LETTERS.charAt(Secrets.below(LETTERS.length())));
         return b.toString();
     }

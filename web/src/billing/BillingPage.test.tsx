@@ -5,7 +5,7 @@ import type { CashShift, InvoiceDetail } from '@/api/schema';
 import { openApp, Refusal, serve } from '@/test/server';
 
 const invoice = {
-  id: 'i1', code: 'PT27000001', status: 'ISSUED' as const, appointmentId: 'a1', appointmentCode: 'ST-ABC234', patientId: 'p1', patientName: 'Nguyễn Thu Hà', patientPhone: '0905550111', doctorName: 'Lê Minh Châu',
+  id: 'i1', code: 'PT27000001', status: 'ISSUED' as const, appointmentId: 'a1', appointmentCode: 'PK-ABC234', patientId: 'p1', patientName: 'Nguyễn Thu Hà', patientPhone: '0905550111', doctorName: 'Lê Minh Châu',
   serviceName: 'Khám nội', subtotal: 420000, discount: 0, total: 420000, paid: 0, refunded: 0, createdAt: '2027-01-04T01:00:00Z', issuedAt: '2027-01-04T02:00:00Z',
 };
 const detail: InvoiceDetail = { invoice, lines: [{ name: 'Khám nội', amount: 200000 }, { name: 'Siêu âm bụng', amount: 220000 }], payments: [], requests: [], remaining: 420000, vietQr: '000201', bankAccount: '1', bankHolder: 'ST', otherDebt: 0 };

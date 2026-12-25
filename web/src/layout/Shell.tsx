@@ -14,7 +14,7 @@ export function Shell() {
   const { pathname } = useLocation();
   const area = me && me.role !== 'PATIENT' ? 'staff' : 'patient';
   const links = NAV[me?.role ?? 'GUEST'];
-  const name = clinic?.name ?? 'Phòng khám Song Tử';
+  const name = clinic?.name ?? 'Phòng khám tư nhân';
   const label = links.find(([to]) => to === pathname)?.[1];
   useEffect(() => { document.title = label && pathname !== '/' ? `${label} | ${name}` : name; }, [label, name, pathname]);
 
@@ -70,6 +70,7 @@ export function openingText(clinic: ClinicInfo): string[] {
 
 const Foot = ({ clinic }: { clinic: ClinicInfo }) => (
   <footer className="foot">
+    <div className="tilefloor" aria-hidden="true"><i /></div>
     <div className="in">
       <div className="where"><b>{clinic.name}</b>{clinic.address}</div>
       <div><b>Giờ mở cửa</b>{openingText(clinic).map((t) => <span key={t}>{t}<br /></span>)}</div>

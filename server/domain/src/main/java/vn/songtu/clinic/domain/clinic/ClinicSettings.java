@@ -27,8 +27,8 @@ public record ClinicSettings(Info info, Map<DayOfWeek, Hours> openingHours, Rule
             if (day != DayOfWeek.SUNDAY) week.put(day, new Hours(LocalTime.of(7, 30), LocalTime.of(20, 0)));
         }
         return new ClinicSettings(
-            new Info("Phòng khám Song Tử", "128 Nguyễn Tri Phương, TP. Hồ Chí Minh", "02855500126", "lienhe@songtu.example",
-                "970436", "1012345678", "PHONG KHAM SONG TU", "2026-01"),
+            new Info("Phòng khám tư nhân", "128 Nguyễn Tri Phương, TP. Hồ Chí Minh", "02855500126", "lienhe@phongkham.example",
+                "970436", "1012345678", "PHONG KHAM TU NHAN", "2026-01"),
             week, new Rules(true, 2, 30, 3, 2, 2, 2, 2, 4, 15, 60, 3, 10));
     }
 

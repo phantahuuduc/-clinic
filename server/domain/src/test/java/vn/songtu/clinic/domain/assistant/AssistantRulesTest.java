@@ -40,8 +40,8 @@ class AssistantRulesTest {
     @Test
     @DisplayName("TL-02: họ tên, số điện thoại, email, số giấy tờ và mã hồ sơ bị che trước khi gửi ra ngoài")
     void mask() {
-        assertEquals("Tôi là [tên], số [số điện thoại], mail [email], căn cước [số giấy tờ], lịch [mã]",
-            PrivateData.mask("Tôi là nguyễn thu hà, số 0905 550 111, mail ha@khach.test, căn cước 079190001234, lịch ST-KCP39H", List.of("Nguyễn Thu Hà")));
+        assertEquals("Tôi là [tên], số [số điện thoại], mail [email], căn cước [số giấy tờ], lịch [mã] và [mã]",
+            PrivateData.mask("Tôi là nguyễn thu hà, số 0905 550 111, mail ha@khach.test, căn cước 079190001234, lịch PK-KCP39H và ST-KCP39H", List.of("Nguyễn Thu Hà")));
         assertEquals("Khám 200.000đ lúc 14:30 ngày 28/12/2026", PrivateData.mask("Khám 200.000đ lúc 14:30 ngày 28/12/2026", List.of("Hà")));
     }
 

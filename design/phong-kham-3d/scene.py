@@ -1,4 +1,4 @@
-# Phòng khám Song Tử: một sảnh, bốn phòng. Đơn vị mét, x sang phải, y vào trong, z lên trên.
+# Phòng khám tư nhân: một sảnh, bốn phòng. Đơn vị mét, x sang phải, y vào trong, z lên trên.
 import bpy, bmesh, math, os, random
 from mathutils import Vector, Matrix, Euler
 HERE=os.path.dirname(os.path.abspath(__file__)); T=HERE+'/tex/'

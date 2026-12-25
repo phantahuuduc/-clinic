@@ -1,4 +1,4 @@
-# SDS – Hệ thống đặt lịch phòng khám Song Tử
+# SDS – Hệ thống đặt lịch phòng khám tư nhân
 
 Hệ thống là một ứng dụng web React, một máy chủ Spring Boot và một CSDL MySQL. Tài liệu này hiện thực các yêu cầu và quy tắc (mã QT) trong SRS cùng tên.
 
@@ -324,15 +324,16 @@ Giao diện dựa vào `code` để xử lý, dựa vào `message` để hiển 
 
 | Yếu tố | Giá trị |
 | --- | --- |
-| Màu chính | Xanh y tế #0F5F94, đậm #0B3854; nền trang #F2F6F8; khối nội dung trắng; chữ #12303F |
+| Màu chính | Men gạch bông: xanh trời #0A6FB5, xanh ngọc #1FAE93, vàng nắng #FFC53D trên nền trắng |
+| Họa tiết | Viên gạch bông ghép từ viên thuốc, chữ thập, lá và chấm nắng. Trang chủ dùng nhiều, trang trong chỉ ở đầu trang, khu nhân viên chỉ ở ảnh đại diện |
 | Màu cảnh báo | Đỏ #A92A22, chỉ dùng cho lỗi, hủy và dị ứng |
-| Chuyên khoa | Phân biệt bằng số phòng, tên khoa, biểu tượng nét và ảnh phòng. Không gán màu riêng cho từng khoa |
-| Phông chữ | Mona Sans, đủ dấu tiếng Việt |
+| Chuyên khoa | Phân biệt bằng số phòng, tên khoa, viên gạch vẽ riêng cho từng khoa và ảnh phòng |
+| Phông chữ | Tiêu đề Josefin Sans, nội dung Mona Sans; đủ dấu tiếng Việt |
 | Bố cục | Nền sáng, khối trắng viền mảnh; bo góc 8px cho nút, 12px cho khối; điều hướng trên cùng, trên điện thoại chuyển xuống đáy |
-| Hình ảnh | Ảnh bốn phòng khám kết xuất từ cùng mô hình 3D với trang chủ. Bác sĩ hiện chữ viết tắt của tên cho đến khi có ảnh chụp thật |
+| Hình ảnh | Ảnh bốn phòng khám kết xuất từ cùng mô hình 3D với trang chủ. Bác sĩ hiện viên gạch mang chữ viết tắt của tên cho đến khi có ảnh chụp thật |
 | Trạng thái | Nhãn có chữ và màu nền riêng. Không chỉ dựa vào màu |
-| Chuyển động | Máy quay di chuyển theo thao tác cuộn ở trang chủ. Tắt khi thiết bị giảm chuyển động |
-| Chủ đề tối | Có, theo cài đặt của thiết bị |
+| Chuyển động | Máy quay di chuyển theo thao tác cuộn ở trang chủ, gạch sàn lát dần khi mở trang, viên gạch xoay khi chạm. Tắt khi thiết bị giảm chuyển động |
+| Chủ đề | Luôn sáng, không đổi theo thiết bị |
 
 ### 6.3. Mô hình 3D phòng khám
 

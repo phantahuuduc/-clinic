@@ -1,4 +1,4 @@
-# Phòng khám Song Tử
+# Phòng khám tư nhân
 
 Hệ thống đặt lịch và vận hành cho **một** phòng khám tư, không chi nhánh: đặt lịch, tiếp đón, hàng đợi, khám, kê đơn, thu phí, báo cáo.
 
@@ -77,4 +77,4 @@ node tools/load/tranh-chap.mjs                 # 100 người đặt cùng một
 - Biên lai là chứng từ nội bộ, chưa phải hóa đơn điện tử. Đơn thuốc chưa liên thông Hệ thống đơn thuốc quốc gia. Phòng khám chạy thật phải làm hai việc này.
 - Giới hạn tần suất và tác vụ nền giả định chỉ chạy một máy chủ ứng dụng.
 
-Phông chữ [Mona Sans](web/src/fonts/OFL.txt) và Noto Sans dùng giấy phép SIL OFL 1.1.
+Phông chữ [Mona Sans, Josefin Sans](web/src/fonts/OFL.txt) và Noto Sans dùng giấy phép SIL OFL 1.1.

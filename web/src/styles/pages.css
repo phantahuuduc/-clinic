@@ -10,7 +10,22 @@
   gap: 12px 28px;
   align-items: center;
   justify-content: space-between;
-  padding: 28px 0 22px;
+  padding: 34px 0 24px;
+}
+/* Góc phải đầu trang của khách lộ một mảng gạch */
+.patient .page > .ph {
+  position: relative;
+  min-height: 132px;
+  isolation: isolate;
+}
+.patient .page > .ph::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 calc(-1 * max(3vw, 16px)) 0 38%;
+  background: url(/pattern/bong.svg) 100% 0/88px;
+  mask: linear-gradient(90deg, #0000, #000 82%);
+  opacity: 0.85;
 }
 .ph p {
   margin-top: 5px;
@@ -115,11 +130,12 @@
   display: grid;
   transition: 0.15s;
 }
-.quick img {
-  width: 100%;
-  aspect-ratio: 16/10;
-  object-fit: cover;
-  margin-bottom: 9px;
+.quick .stile {
+  border-radius: 0;
+  margin-bottom: 11px;
+}
+.quick b {
+  font: 600 21px/1.25 var(--head);
 }
 .quick b,
 .quick span {
@@ -246,16 +262,24 @@
   border: 1px solid var(--line);
   border-radius: 14px;
   position: sticky;
-  top: 82px;
+  top: 88px;
   overflow: hidden;
-  box-shadow: 0 14px 40px -18px #0b385459;
+  box-shadow: 0 14px 40px -18px #0e3a5766;
   transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
   transition: transform 0.3s ease-out;
 }
 .tk .a {
   background: var(--pri);
   color: #fff;
-  padding: 22px 22px 24px;
+  padding: 34px 22px 24px;
+  position: relative;
+}
+.tk .a::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 18px;
+  background: url(/pattern/bong.svg) 50% 0/36px;
 }
 .tk .z {
   padding: 22px;
@@ -270,9 +294,11 @@
   border-top: 2px dashed var(--line2);
 }
 .tk .big {
-  font-size: 50px;
-  font-weight: 620;
-  line-height: 1.08;
+  font-family: var(--head);
+  font-size: 60px;
+  font-weight: 600;
+  line-height: 1;
+  padding-top: 8px;
   letter-spacing: -0.02em;
 }
 .tk dl {
@@ -281,7 +307,7 @@
   margin-top: 16px;
 }
 .tk dt {
-  color: #cfe2ee;
+  color: #dff0fa;
 }
 .tk dd {
   font-weight: 580;
@@ -299,7 +325,7 @@
   height: auto;
 }
 .tk .a .lt {
-  color: #dbe9f2;
+  color: #e6f4fc;
 }
 .tk .z .lt {
   color: var(--mute);
@@ -345,8 +371,9 @@
   padding: 16px 18px;
 }
 .al time {
-  font-size: 24px;
-  font-weight: 620;
+  font-family: var(--head);
+  font-size: 27px;
+  font-weight: 600;
   line-height: 1.15;
 }
 .al time small {
@@ -438,7 +465,7 @@
   display: block;
 }
 .auth .who {
-  background: var(--ground);
+  background: linear-gradient(#ffffff80, #ffffff80), url(/pattern/bong.svg) 50% 50%/150px;
 }
 .auth .who .opt {
   margin-top: 20px;

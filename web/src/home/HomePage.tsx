@@ -2,14 +2,15 @@ import { useQueries, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { useClinic, useServices, useSession, useSpecialties } from '@/api/queries';
-import { booking, catalog, type DoctorCard, type Service, type Specialty } from '@/api/schema';
+import { booking, catalog, type ClinicInfo, type DoctorCard, type Service, type Specialty } from '@/api/schema';
 import { bookingLink, firstDay, mainService, type Opening, openings } from '@/booking/slots';
 import { openingText } from '@/layout/Shell';
 import { phone, vnd } from '@/lib/format';
-import { addDays, dayName, dmy, hm, today } from '@/lib/time';
+import { addDays, dayName, dmy, hm, now, today, weekday } from '@/lib/time';
 import { Avatar, Loaded } from '@/ui/Bits';
 import { TicketCard } from '@/ui/TicketCard';
-import { PREPARE, questions, roomPhoto, specialtyIcon } from './content';
+import { SpecialtyTile, TileBand } from '@/ui/tiles';
+import { PREPARE, questions, roomPhoto } from './content';
 import { Walk } from './Walk';
 
 const scrollTo = (id: string) =>
@@ -29,38 +30,44 @@ export function HomePage() {
     combine: (results) => new Map(results.map((r, i) => [main.filter((s) => s !== undefined)[i]!.id, r.data ? openings(r.data) : undefined])),
   });
 
+  const soonest = [...free.values()].flat().filter((o) => o !== undefined).sort((x, y) => x.at.localeCompare(y.at))[0];
+  const soonestDoctor = doctors.data?.find((d) => d.id === soonest?.doctorId);
+
   return (
     <>
       <Walk
+        services={services.data ?? []}
         intro={
-          <div>
+          <div className="intro">
+            {clinic && <OpenSign clinic={clinic} />}
             <h1>Đặt lịch khám, chọn đúng giờ bạn rảnh</h1>
             <p>
               {specialties.data ? `Phòng khám có ${listText(specialties.data.map((s) => s.name))}. ` : ''}
-              Chọn giờ còn trống, nhận mã QR và theo dõi số thứ tự trên điện thoại.
+              Nhận mã QR và theo dõi số thứ tự ngay trên điện thoại.
             </p>
             <div className="row">
-              <Link className="b p" to="/dat-lich">Đặt lịch khám</Link>
-              <button type="button" className="b" onClick={() => scrollTo('gio')}>Xem giờ trống</button>
+              <Link className="b p big" to="/dat-lich">Đặt lịch khám</Link>
+              <button type="button" className="b big" onClick={() => scrollTo('gio')}>Xem giờ trống</button>
             </div>
-            {clinic && (
-              <dl className="fx">
-                <div><dt>Mở cửa</dt>{openingText(clinic).map((t) => <dd key={t}>{t}</dd>)}</div>
-                <div><dt>Hotline</dt><dd><a href={`tel:${clinic.hotline}`}>{phone(clinic.hotline)}</a></dd></div>
-              </dl>
+            {soonest && soonestDoctor && (
+              <Link className="soon" to={linkFor(soonest, main, soonestDoctor)}>
+                <time>{hm(soonest.at)}</time>
+                <span><b>Giờ trống sớm nhất, {dayName(soonest.date).toLowerCase()}</b><br />{soonestDoctor.title} {soonestDoctor.fullName}, {soonestDoctor.specialtyName}</span>
+              </Link>
             )}
           </div>
         }
       />
-      <section className="band tintb" id="gio">
+      <TileBand rows={3} />
+      <section className="band" id="gio">
         <div className="in">
-          <h2>Chuyên khoa và giờ còn trống</h2>
+          <h2>Bạn cần khám khoa nào?</h2>
           <Loaded query={specialties}>{(list) => <OpenTimes specialties={list} main={main} free={free} doctors={doctors.data ?? []} />}</Loaded>
         </div>
       </section>
-      <section className="band">
+      <section className="band tintb">
         <div className="in">
-          <div className="row sp hd"><h2>Bác sĩ</h2><Link className="b" to="/bac-si">Tìm và lọc bác sĩ</Link></div>
+          <div className="row sp hd"><h2>Bác sĩ của phòng khám</h2><Link className="b" to="/bac-si">Tìm và lọc bác sĩ</Link></div>
           <Loaded query={doctors}>{(list) => (
             <div className="dcs">
               {list.map((d) => {
@@ -68,8 +75,8 @@ export function HomePage() {
                 return (
                   <article key={d.id}>
                     <Avatar name={d.fullName} />
-                    <div><h3><Link to={`/bac-si/${d.id}`}>{d.title} {d.fullName}</Link></h3><p className="mute">{d.specialtyName}. {d.bio}</p></div>
-                    {next && <Link className="b s" to={linkFor(next, main, d)}>{hm(next.at)} {dayName(next.date).toLowerCase()}</Link>}
+                    <div><h3><Link to={`/bac-si/${d.id}`}>{d.title} {d.fullName}</Link></h3><p className="mute"><b>{d.specialtyName}</b>. {d.bio}</p></div>
+                    {next && <Link className="tm" to={linkFor(next, main, d)}>{hm(next.at)}<small>{dayName(next.date).toLowerCase()}</small></Link>}
                   </article>
                 );
               })}
@@ -82,7 +89,7 @@ export function HomePage() {
         <div className="in tkb">
           <div>
             <h2>Trước khi đến phòng khám</h2>
-            <ul className="prep">{PREPARE.map(([what, why]) => <li key={what}><b>{what}</b>{why}</li>)}</ul>
+            <Prepare />
             <p className="mute">Thẻ hẹn có mã QR luôn nằm trong mục Lịch hẹn, không cần in ra.</p>
             <Link className="b after" to="/lich-hen">Xem lịch hẹn của tôi</Link>
           </div>
@@ -96,6 +103,39 @@ export function HomePage() {
         </div>
       </section>
     </>
+  );
+}
+
+const DAY_KEYS = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
+
+/** Bảng treo cửa: đang mở hay đóng ngay lúc này. */
+function OpenSign({ clinic }: { clinic: ClinicInfo }) {
+  const day = clinic.openingHours[DAY_KEYS[weekday(today())]!];
+  const time = hm(now());
+  const open = day && time >= day.open.slice(0, 5) && time < day.close.slice(0, 5);
+  return (
+    <p className={open ? 'osign yes' : 'osign'}>
+      <b>{open ? 'Đang mở cửa' : 'Đang đóng cửa'}</b>
+      <span>{open ? `đến ${day.close.slice(0, 5)} hôm nay` : openingText(clinic).join('; ')}</span>
+    </p>
+  );
+}
+
+/** Danh sách đánh dấu được, chỉ giữ trong lúc xem trang. */
+function Prepare() {
+  const [ready, setReady] = useState<string[]>([]);
+  return (
+    <ul className="prep">
+      {PREPARE.map(([what, why, icon]) => (
+        <li key={what}>
+          <label>
+            <input type="checkbox" checked={ready.includes(what)} onChange={(e) => setReady((r) => (e.target.checked ? [...r, what] : r.filter((x) => x !== what)))} />
+            <svg viewBox="0 0 48 48" aria-hidden="true"><path d={icon} /><path className="tick" pathLength={1} d="M10 25l10 10L39 13" /></svg>
+            <span><b>{what}</b>{why}</span>
+          </label>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -120,8 +160,7 @@ function OpenTimes({ specialties, main, free, doctors }: {
       <div className="sl" role="group" aria-label="Chuyên khoa">
         {specialties.map((s, i) => (
           <button key={s.id} type="button" aria-pressed={i === picked} onClick={() => setPicked(i)}>
-            <span className="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d={specialtyIcon(s.name)} /></svg></span>
-            <b>{s.name}</b><span className="mute sm">{s.description}</span>
+            <SpecialtyTile name={s.name} /><b>{s.name}</b><span className="mute sm">{s.description}</span>
           </button>
         ))}
       </div>
@@ -147,31 +186,28 @@ function OpenTimes({ specialties, main, free, doctors }: {
 function Prices({ services }: { services: Service[] }) {
   const name = (id: string) => services.find((s) => s.id === id)?.name.toLowerCase();
   return (
-    <section className="band tintb">
-      <div className="in two ev">
-        <div>
+    <section className="band fees">
+      <div className="in">
+        <div className="sheet">
           <h2>Bảng giá</h2>
-          <table>
-            <thead><tr><th>Khám</th><th className="r">Giá</th></tr></thead>
-            <tbody>{services.filter((s) => s.kind !== 'ADDON').map((s) => (
-              <tr key={s.id}>
-                <td><b>{s.name}</b><br /><span className="mute sm">{s.durationMin} phút{s.itemIds.length > 0 && `, gồm ${s.itemIds.map(name).filter(Boolean).join(', ')}`}</span></td>
-                <td className="r"><b>{vnd(s.price)}</b></td>
-              </tr>
-            ))}</tbody>
-          </table>
-        </div>
-        <div>
-          <p className="lead">Giá được chốt lúc bạn đặt lịch, một số bác sĩ có mức phí riêng. Dịch vụ thêm chỉ tính tiền khi đã thực hiện.</p>
-          <table>
-            <thead><tr><th>Dịch vụ thêm</th><th className="r">Giá</th></tr></thead>
-            <tbody>{services.filter((s) => s.kind === 'ADDON').map((s) => <tr key={s.id}><td>{s.name}</td><td className="r"><b>{vnd(s.price)}</b></td></tr>)}</tbody>
-          </table>
+          <p className="lead">Một số bác sĩ có mức phí riêng. Dịch vụ thêm chỉ tính tiền khi đã thực hiện.</p>
+          <em className="stamp">Giá chốt<br />lúc đặt lịch</em>
+          <div className="cols2">
+            <PriceList title="Khám" items={services.filter((s) => s.kind !== 'ADDON')} note={(s) => `${s.durationMin} phút${s.itemIds.length > 0 ? `, gồm ${s.itemIds.map(name).filter(Boolean).join(', ')}` : ''}`} />
+            <PriceList title="Dịch vụ thêm" items={services.filter((s) => s.kind === 'ADDON')} />
+          </div>
         </div>
       </div>
     </section>
   );
 }
+
+const PriceList = ({ title, items, note }: { title: string; items: Service[]; note?: (s: Service) => string }) => (
+  <div>
+    <h3>{title}</h3>
+    <dl className="pl">{items.map((s) => <div key={s.id}><dt>{s.name}</dt><dd>{vnd(s.price)}</dd>{note && <dd className="mute">{note(s)}</dd>}</div>)}</dl>
+  </div>
+);
 
 function MyNextTicket() {
   const { me } = useSession();

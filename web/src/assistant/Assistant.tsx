@@ -1,5 +1,5 @@
 import { lazy, Suspense, useRef, useState } from 'react';
-import { Twins } from './Twins';
+import { Mark } from '@/ui/tiles';
 
 // Phần lớn lượt xem không mở trợ lý, nên khung chat chỉ tải khi cần.
 const ChatPanel = lazy(async () => ({ default: (await import('./ChatPanel')).ChatPanel }));
@@ -14,7 +14,7 @@ export function Assistant({ quiet }: { quiet: boolean }) {
   return (
     <div className="helper">
       {open ? <Suspense fallback={null}><ChatPanel onClose={close} onAway={() => { if (covers()) setOpen(false); }} /></Suspense>
-        : <button ref={button} type="button" className={quiet ? 'opener quiet' : 'opener'} aria-label="Hỏi trợ lý" onClick={() => setOpen(true)}><Twins /><span>Hỏi trợ lý</span></button>}
+        : <button ref={button} type="button" className={quiet ? 'opener quiet' : 'opener'} aria-label="Hỏi trợ lý" onClick={() => setOpen(true)}><Mark /><span>Hỏi trợ lý</span></button>}
     </div>
   );
 }

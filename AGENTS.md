@@ -30,7 +30,7 @@ CONTRACT=write mvn -pl adapter-web -am test                       # sinh lại w
 
 **Máy chủ.** Quy tắc nằm ở `domain`, viết kiểm thử trước. Ca sử dụng mở giao dịch qua `UnitOfWork`, không biết Spring hay SQL. Đổi trạng thái luôn kèm điều kiện trạng thái cũ (`UPDATE … WHERE status = :from`) và kiểm tra số dòng bị đổi. Thời gian lấy từ `Clock` được truyền vào, không gọi `Instant.now()`.
 
-**Giao diện.** Dựa vào `code` của lỗi để xử lý, hiện `message`. Mỗi màn hình có đủ: đang tải, trống, lỗi, mất mạng. Màu chỉ gồm trắng, xanh y tế, gỗ; đỏ dành cho lỗi, hủy, dị ứng. Không cuộn ngang ở 360px.
+**Giao diện.** Dựa vào `code` của lỗi để xử lý, hiện `message`. Mỗi màn hình có đủ: đang tải, trống, lỗi, mất mạng. Giao diện luôn sáng. Màu lấy từ men gạch bông: trắng, xanh trời, xanh ngọc, vàng nắng; đỏ dành cho lỗi, hủy, dị ứng. Hoa văn gạch lấy từ `web/src/ui/tiles.tsx` và `web/public/pattern`, khu nhân viên dùng rất ít. Không cuộn ngang ở 360px.
 
 **Người soát.** Đi ngược từ mã QT tới kiểm thử. Hỏi ba câu: người khác vai gọi API này thì sao, hai người bấm cùng lúc thì sao, hỏng giữa chừng thì dữ liệu còn đúng không.
 

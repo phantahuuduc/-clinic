@@ -86,7 +86,7 @@ async function download(base: string, onProgress: (ratio: number) => void) {
   // Nạp ảnh bằng thẻ <img> thay cho fetch(blob:), để không phải nới chính sách CSP connect-src.
   loader.register((parser) => {
     (parser as unknown as { textureLoader: T.TextureLoader }).textureLoader = new T.TextureLoader(parser.options.manager);
-    return { name: 'song-tu-images' };
+    return { name: 'anh-trong-mo-hinh' };
   });
   const model = await loader.parseAsync(buffer, '');
   return { root: model.scene, lightmaps, scale: info.scale };
@@ -109,9 +109,58 @@ function addSky(scene: T.Scene) {
   scene.add(front, side);
 }
 
+/** Thảm gạch bông ở sảnh: khung chữ nhật theo x, y của Blender, mỗi viên 30 cm, có một hàng gạch viền. */
+const RUG = { from: [0.75, 0.75], to: [12.75, 5.55], tile: 0.3 };
+
+/** Ảnh gạch vẽ từ tệp SVG dùng chung với giao diện, để hoa văn trong phòng và trên trang luôn là một. */
+async function tileTexture(anisotropy: number) {
+  const image = new Image();
+  image.src = '/pattern/bong.svg';
+  await image.decode();
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 1024;
+  canvas.getContext('2d')!.drawImage(image, 0, 0, 1024, 1024);
+  const t = new T.CanvasTexture(canvas);
+  t.colorSpace = T.SRGBColorSpace;
+  t.wrapS = t.wrapT = T.RepeatWrapping;
+  t.anisotropy = anisotropy;
+  return t;
+}
+
+/** Trộn gạch bông vào màu sàn theo tọa độ thật, nên ánh sáng nướng sẵn và phản chiếu của sàn vẫn giữ nguyên. */
+function layTiles(m: T.MeshStandardMaterial, tiles: T.Texture, laid: { value: number }) {
+  m.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, { tiles: { value: tiles }, laid, rug: { value: new T.Vector4(...RUG.from, ...RUG.to) }, size: { value: RUG.tile } });
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vFloor;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvec4 fw = modelMatrix * vec4(transformed, 1.); vFloor = vec2(fw.x, -fw.z);');
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec2 vFloor; uniform sampler2D tiles; uniform float laid; uniform vec4 rug; uniform float size;`)
+      .replace('#include <map_fragment>', `#include <map_fragment>
+      {
+        vec2 inside = min(vFloor - rug.xy, rug.zw - vFloor);
+        float edge = min(inside.x, inside.y);
+        vec2 at = (vFloor - rug.xy) / size;
+        vec2 dx = dFdx(at) * .5, dy = dFdy(at) * .5;
+        vec2 cell = floor(at);
+        // Mỗi viên đặt xuống khi vòng loang tới nó, lệch nhau một chút như thợ lát tay.
+        float when = length((cell + .5) * size + rug.xy - vec2(3.2, 3.2)) + fract(sin(dot(cell, vec2(12.9, 78.2))) * 43758.5) * 1.4;
+        float down = smoothstep(0., .7, laid - when);
+        vec2 local = (fract(at) - .5) / max(down, .001) + .5;
+        float whole = step(0., min(min(local.x, local.y), min(1. - local.x, 1. - local.y)));
+        vec3 pattern = textureGrad(tiles, (cell + clamp(local, 0., 1.)) * .5, dx, dy).rgb;
+        vec2 f = abs(fract(at) - .5);
+        float grout = smoothstep(.492, .5 , max(f.x, f.y)) * .16;
+        vec3 border = vec3(.012, .19, .5);
+        pattern = edge < size * .4 ? border : pattern;
+        diffuseColor.rgb = mix(diffuseColor.rgb, pattern * .86 * (1. - grout), step(0., edge) * whole * step(.001, down));
+      }`);
+  };
+  m.customProgramCacheKey = () => 'gach-bong';
+}
+
 type Zone = 'lobby' | 'room';
 
-function dress(root: T.Object3D, lightmaps: Record<string, T.Texture>, scale: number, anisotropy: number) {
+function dress(root: T.Object3D, lightmaps: Record<string, T.Texture>, scale: number, anisotropy: number, tiles: T.Texture, laid: { value: number }) {
   const screens: Record<string, T.Mesh> = {};
   const reflective: [T.MeshStandardMaterial, Zone][] = [];
   root.traverse((o) => {
@@ -122,8 +171,15 @@ function dress(root: T.Object3D, lightmaps: Record<string, T.Texture>, scale: nu
     const m = (o.material as T.MeshStandardMaterial).clone();
     o.material = m;
     if (m.map) m.map.anisotropy = anisotropy;
+    if (m.name.startsWith('floor')) layTiles(m, tiles, laid);
+    if (m.name.startsWith('blue')) m.color.set(0x1284cf);
     if (zone.startsWith('call')) {
       screens[zone.slice(-1)] = o;
+      return;
+    }
+    if (m.name === 's_brand') {
+      // Biển tráng men che hẳn bóng của biển cũ đã nướng vào tường.
+      o.material = new T.MeshBasicMaterial({ map: m.map, color: 0xe9eef0, toneMapped: false });
       return;
     }
     if (m.name.startsWith('light') || m.name.startsWith('led')) {
@@ -178,6 +234,9 @@ function reflect(renderer: T.WebGLRenderer, scene: T.Scene, reflective: [T.MeshS
   return Object.values(maps);
 }
 
+/** Vòng loang đi xa hơn góc xa nhất của thảm. */
+const LAID = 13;
+
 interface Board { context: CanvasRenderingContext2D; texture: T.CanvasTexture }
 
 /** Màn hình gọi số cạnh mỗi cửa. */
@@ -203,14 +262,16 @@ function drawBoard({ context: c, texture }: Board, { now, next }: RoomCall) {
     c.font = `${weight} ${size}px Mona, sans-serif`;
     c.fillText(value, x, y);
   };
-  c.fillStyle = '#0b3854';
+  c.fillStyle = '#fff';
   c.fillRect(0, 0, 768, 440);
-  text(now ? 'Đang khám' : 'Phòng trống', 48, 82, 50, 560, '#b9d3e2');
-  text(now ?? '–', 44, 236, 150, 650, '#fff');
-  c.fillStyle = '#ffffff40';
+  c.fillStyle = '#0a78be';
+  c.fillRect(0, 0, 768, 18);
+  text(now ? 'Đang khám' : 'Phòng trống', 48, 82, 50, 560, '#4b6b7e');
+  text(now ?? '–', 44, 236, 150, 650, '#0a5b95');
+  c.fillStyle = '#cdebf9';
   c.fillRect(48, 296, 672, 3);
-  text('Kế tiếp', 48, 382, 50, 500, '#b9d3e2');
-  text(next ?? 'chưa có', 262, 384, 58, 620, '#fff');
+  text('Kế tiếp', 48, 382, 50, 500, '#4b6b7e');
+  text(next ?? 'chưa có', 262, 384, 58, 620, '#0e3a57');
   texture.needsUpdate = true;
 }
 
@@ -219,7 +280,7 @@ export async function createWalk(canvas: HTMLCanvasElement, onProgress: (ratio: 
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.toneMapping = T.AgXToneMapping;
-  renderer.toneMappingExposure = 0.8;
+  renderer.toneMappingExposure = 1.02;
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
   const scene = new T.Scene();
   scene.background = new T.Color(0xf4f8fb);
@@ -230,10 +291,14 @@ export async function createWalk(canvas: HTMLCanvasElement, onProgress: (ratio: 
     throw e;
   });
   const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-  const { screens, reflective } = dress(root, lightmaps, scale, anisotropy);
+  const laid = { value: 0 };
+  const tiles = await tileTexture(anisotropy);
+  const { screens, reflective } = dress(root, lightmaps, scale, anisotropy, tiles, laid);
   scene.add(root);
   addSky(scene);
+  laid.value = LAID;
   const reflections = reflect(renderer, scene, reflective);
+  if (!still) laid.value = 0;
   const boards = makeBoards(screens, anisotropy);
 
   const stops = KEYS.map((key) => {
@@ -281,9 +346,10 @@ export async function createWalk(canvas: HTMLCanvasElement, onProgress: (ratio: 
     at += (want - at) * step;
     eased.x += (pointer.x - eased.x) * step;
     eased.y += (pointer.y - eased.y) * step;
+    if (laid.value < LAID) laid.value = Math.min(LAID, laid.value + dt * 5.2);
     pose(at);
     renderer.render(scene, camera);
-    const moving = Math.abs(want - at) > 2e-4 || Math.abs(pointer.x - eased.x) + Math.abs(pointer.y - eased.y) > 0.002;
+    const moving = laid.value < LAID || Math.abs(want - at) > 2e-4 || Math.abs(pointer.x - eased.x) + Math.abs(pointer.y - eased.y) > 0.002;
     settle = moving ? 2 : settle - 1;
     if (visible && settle > 0) raf = requestAnimationFrame(frame);
   };
@@ -334,7 +400,7 @@ export async function createWalk(canvas: HTMLCanvasElement, onProgress: (ratio: 
       onScreen.disconnect();
       removeEventListener('pointermove', onMove);
       scene.traverse((o) => { if (o instanceof T.Mesh) (o.geometry as T.BufferGeometry).dispose(); });
-      [...Object.values(lightmaps), ...reflections].forEach((t) => t.dispose());
+      [...Object.values(lightmaps), ...reflections, tiles].forEach((t) => t.dispose());
       renderer.dispose();
       renderer.forceContextLoss();
     },

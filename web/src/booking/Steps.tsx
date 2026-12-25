@@ -2,10 +2,10 @@ import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { useServices, useSpecialties } from '@/api/queries';
 import { booking, catalog, type Service } from '@/api/schema';
-import { roomPhoto } from '@/home/content';
 import { vnd } from '@/lib/format';
 import { addDays, dayName, dm, hm, today, weekday } from '@/lib/time';
 import { Avatar, Loaded } from '@/ui/Bits';
+import { SpecialtyTile } from '@/ui/tiles';
 import { inPeriod, mainService, type Opening, openings, PERIODS } from './slots';
 
 /** “Bác sĩ nào cũng được”: hiện giờ trống của mọi bác sĩ, chọn giờ xong mới biết là ai. */
@@ -54,11 +54,11 @@ export function ServiceStep({ service, doctor, desk = false, onService, onDoctor
     <div className="stack">
       <Loaded query={specialties}>{(list) => (
         <div className="quick" role="group" aria-label="Chuyên khoa">
-          {list.map((s, i) => {
+          {list.map((s) => {
             const main = mainService(services, s.id);
             return main && (
               <button key={s.id} type="button" aria-pressed={service?.specialtyId === s.id} onClick={() => onService(main.id)}>
-                <img src={roomPhoto(i)} alt="" width={1400} height={933} /><b>{s.name}</b><span>{s.description}</span>
+                <SpecialtyTile name={s.name} /><b>{s.name}</b><span>{s.description}</span>
               </button>
             );
           })}
