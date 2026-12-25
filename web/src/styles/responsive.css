@@ -358,6 +358,7 @@
   }
   .top .me:not(.b) {
     max-width: 40%;
+    padding: 11px 0;
     overflow: hidden;
     text-overflow: ellipsis;
   }

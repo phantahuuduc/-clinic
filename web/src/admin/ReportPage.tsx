@@ -78,14 +78,14 @@ export function ReportPage() {
 }
 
 const RevenueTable = ({ head, rows, short }: { head: string; rows: Revenue[]; short?: boolean }) => (
-  <div className="scroll" tabIndex={0} role="region" aria-label="Bảng số liệu"><table>
+  <div className="scroll" tabIndex={0} role="region" aria-label={`Thực thu theo ${head.toLowerCase()}`}><table>
     <thead><tr><th>{head}</th>{!short && <><th className="r">Tiền mặt</th><th className="r">Chuyển khoản</th><th className="r">Đã hoàn</th></>}<th className="r">Thực thu</th></tr></thead>
     <tbody>{rows.map((r) => <tr key={r.name}><td>{r.name}</td>{!short && <><td className="r">{vnd(r.cash)}</td><td className="r">{vnd(r.transfer)}</td><td className="r">{vnd(r.refunded)}</td></>}<td className="r"><b>{vnd(r.net)}</b></td></tr>)}</tbody>
   </table></div>
 );
 
 const VisitTable = ({ head, rows }: { head: string; rows: Visits[] }) => (
-  <div className="scroll" tabIndex={0} role="region" aria-label="Bảng số liệu"><table>
+  <div className="scroll" tabIndex={0} role="region" aria-label={`Lượt khám theo ${head.toLowerCase()}`}><table>
     <thead><tr><th>{head}</th><th className="r">Tổng</th><th className="r">Khám xong</th><th className="r">Khách hủy</th><th className="r">Phòng khám hủy</th><th className="r">Vắng</th><th className="r">Vãng lai</th></tr></thead>
     <tbody>{rows.map((r) => <tr key={r.name}><td>{r.name}</td><td className="r">{r.total}</td><td className="r">{r.completed}</td><td className="r">{r.cancelledByPatient}</td><td className="r">{r.cancelledByClinic}</td><td className="r">{r.noShow}</td><td className="r">{r.walkIn}</td></tr>)}</tbody>
   </table></div>
