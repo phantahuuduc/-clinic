@@ -339,6 +339,7 @@ Giao diện dựa vào `code` để xử lý, dựa vào `message` để hiển 
 
 - Mô hình đúng tỷ lệ gồm sảnh, quầy tiếp đón và thu phí, khu chờ, bốn phòng khám. Dựng bằng Blender, ánh sáng tính sẵn thành ảnh, hiển thị bằng three.js.
 - Trang chủ có năm điểm dừng: sảnh, quầy tiếp đón, khu chờ, phòng khám, quầy thu phí. Đoạn chữ đang đọc luôn nói về đúng khu vực máy quay đang đứng.
+- Chuyển động tính theo đồng hồ, không theo số khung hình. Ba khung hình liền chậm hơn 90 ms thì bỏ hiệu ứng lát gạch và vẽ nét thấp khi di chuyển; dừng lại thì vẽ nét đủ.
 - Màn hình cạnh mỗi cửa phòng hiện số đang khám và số kế tiếp lấy từ hàng đợi. Không hiện họ tên người bệnh.
 - Quầy tiếp đón dùng ảnh nhìn từ trên xuống của từng phòng làm đầu cột hàng đợi, không tải mô hình 3D.
 - Mô hình tải sau nội dung chữ và ngừng vẽ khi ra khỏi màn hình; tỷ lệ điểm ảnh tối đa 1,75. Không có WebGL thì mỗi điểm dừng hiện ảnh tĩnh của đúng khu vực đó.

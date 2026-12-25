@@ -237,6 +237,9 @@ function reflect(renderer: T.WebGLRenderer, scene: T.Scene, reflective: [T.MeshS
 /** Vòng loang đi xa hơn góc xa nhất của thảm. */
 const LAID = 13;
 
+/** Số khung hình chậm liên tiếp để kết luận máy vẽ không kịp. */
+const SLOW = 3;
+
 interface Board { context: CanvasRenderingContext2D; texture: T.CanvasTexture }
 
 /** Màn hình gọi số cạnh mỗi cửa. */
@@ -318,6 +321,9 @@ export async function createWalk(canvas: HTMLCanvasElement, onProgress: (ratio: 
   let raf = 0;
   let last = 0;
   let settle = 2;
+  let late = 0;
+  let coarse = false;
+  const sharp = renderer.getPixelRatio();
   const pointer = { x: 0, y: 0 };
   const eased = { x: 0, y: 0 };
 
@@ -340,17 +346,24 @@ export async function createWalk(canvas: HTMLCanvasElement, onProgress: (ratio: 
   // Chỉ vẽ khi có gì thay đổi; đứng yên thì không tốn pin.
   const frame = (time: number) => {
     raf = 0;
-    const dt = Math.min(0.05, (time - last) / 1000 || 0.016);
+    // Tính theo đồng hồ thật, không theo số khung hình: máy chậm vẽ ít khung hơn chứ không kéo dài chuyển động.
+    const dt = Math.min(0.5, Math.max(0, time - last) / 1000 || 0.016);
+    if (late < SLOW) late = dt > 0.09 ? late + 1 : 0;
     last = time;
     const step = still ? 1 : 1 - Math.pow(0.006, dt);
     at += (want - at) * step;
     eased.x += (pointer.x - eased.x) * step;
     eased.y += (pointer.y - eased.y) * step;
-    if (laid.value < LAID) laid.value = Math.min(LAID, laid.value + dt * 5.2);
+    if (laid.value < LAID) laid.value = late < SLOW ? Math.min(LAID, laid.value + dt * 5.2) : LAID;
     pose(at);
-    renderer.render(scene, camera);
     const moving = laid.value < LAID || Math.abs(want - at) > 2e-4 || Math.abs(pointer.x - eased.x) + Math.abs(pointer.y - eased.y) > 0.002;
     settle = moving ? 2 : settle - 1;
+    // Máy không có card đồ họa: nét thấp khi đang di chuyển, dừng lại thì vẽ một khung nét đủ.
+    if (coarse !== (late >= SLOW && settle > 0)) {
+      coarse = !coarse;
+      renderer.setPixelRatio(coarse ? sharp * 0.5 : sharp);
+    }
+    renderer.render(scene, camera);
     if (visible && settle > 0) raf = requestAnimationFrame(frame);
   };
   const wake = () => {
