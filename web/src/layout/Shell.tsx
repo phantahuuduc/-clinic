@@ -26,7 +26,7 @@ export function Shell() {
     <div className={area}>
       <a className="skip" href="#noi-dung">Tới nội dung chính</a>
       <header className="top">
-        <Link className="logo" to={area === 'staff' ? links[0]![0] : '/'}><Logo /><span>{name}</span></Link>
+        <Link className="logo" aria-label={name} to={area === 'staff' ? links[0]![0] : '/'}><Logo /><span>{name}</span></Link>
         <nav aria-label="Chính" ref={bar}>
           {links.map(([to, text]) => <NavLink key={to} to={to} end={to === '/'}>{text}</NavLink>)}
         </nav>

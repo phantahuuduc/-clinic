@@ -12,7 +12,7 @@ const reply = (more: Partial<Reply> = {}): Reply => ({ text: 'Bé nên khám kho
 beforeEach(restart);
 
 async function openChat() {
-  await user.click(await screen.findByRole('button', { name: 'Mở trợ lý' }));
+  await user.click(await screen.findByRole('button', { name: 'Hỏi trợ lý' }));
   return screen.findByLabelText('Câu hỏi của bạn');
 }
 
@@ -56,5 +56,5 @@ test('TL-02: đăng nhập hoặc đăng xuất thì cuộc trò chuyện cũ b�
   act(() => session.open({ accessToken: 't', expiresAt: '', me: { id: 'u9', fullName: 'Người khác', email: null, phone: null, role: 'PATIENT' } }));
   await waitFor(() => expect(screen.queryByText('Tôi bị đau dạ dày')).toBeNull());
   await user.keyboard('{Escape}');
-  await waitFor(() => expect(screen.getByRole('button', { name: 'Mở trợ lý' })).toHaveFocus());
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Hỏi trợ lý' })).toHaveFocus());
 });
